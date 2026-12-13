@@ -1,5 +1,24 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2b211b"><title>Кофейник — панель владельца</title><script src="https://unpkg.com/html5-qrcode"></script><style>
 :root{--ink:#2b211b;--muted:#82766c;--cream:#f6f1e9;--paper:#fffdfa;--coffee:#704a35;--line:#e9dfd3}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1000px;margin:auto;padding:24px 18px 60px}.brand{font-size:13px;letter-spacing:.18em;color:var(--coffee);font-weight:800}h1{font-size:clamp(30px,6vw,44px);margin:14px 0}.muted{color:var(--muted)}.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab,button{border:0;border-radius:12px;padding:12px 16px;background:var(--ink);color:white;font:inherit;font-weight:700;cursor:pointer}.tab{background:#e8ded2;color:var(--ink)}.tab.active{background:var(--ink);color:white}input,textarea{width:100%;padding:13px;border:1px solid var(--line);border-radius:11px;font:inherit;margin:6px 0 12px}textarea{min-height:80px}label{font-size:13px;font-weight:700;color:var(--muted)}.full{width:100%}.ghost{background:#eee6dc;color:var(--ink)}.hidden{display:none}.msg{padding:12px;border-radius:10px;background:#f2eee8;margin:10px 0}.error{color:#a63b2f}.success{color:#28744a}.customer{padding:13px 0;border-bottom:1px solid var(--line)}.customer small{display:block;color:var(--muted)}#reader{max-width:420px;margin:12px auto}.scan-profile{display:flex;align-items:center;gap:14px;margin:12px 0 18px}.scan-avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid var(--line);background:#eee6dc}.scan-profile h3{margin:0;font-size:22px}.stats{font-size:30px;font-weight:800}.promo{padding:12px 0;border-bottom:1px solid var(--line)}@media(max-width:650px){.grid{grid-template-columns:1fr}.wrap{padding:18px 14px}}
+
+/* Небольшое косметическое обновление — без изменения логики панели */
+:root{--cream:#f4eee5;--paper:#fffefa;--coffee:#765039;--line:#e8ddcf}
+body{background:radial-gradient(ellipse at 50% 0%,#fffaf2 0%,var(--cream) 58%)}
+.wrap{padding-top:28px}
+h1{letter-spacing:-.04em}
+.card{border-radius:23px;border-color:#e9dfd3;box-shadow:0 12px 32px rgba(67,43,26,.055),0 2px 6px rgba(67,43,26,.025);transition:box-shadow .2s ease,border-color .2s ease}
+.card:focus-within{border-color:#d8c3aa;box-shadow:0 14px 34px rgba(67,43,26,.08)}
+button{transition:transform .16s ease,background-color .16s ease,box-shadow .16s ease;box-shadow:0 2px 5px rgba(43,33,27,.08)}
+button:hover{transform:translateY(-1px);box-shadow:0 5px 12px rgba(43,33,27,.12)}
+button:active{transform:translateY(0)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(198,154,98,.32);outline-offset:2px}
+.tab{box-shadow:none}.tab:hover{box-shadow:none;background:#ded0bf}.tab.active{box-shadow:0 3px 9px rgba(43,33,27,.12)}
+input,textarea{transition:border-color .16s ease,box-shadow .16s ease}
+input:focus,textarea:focus{border-color:#b98b59;box-shadow:0 0 0 3px rgba(198,154,98,.13);outline:0}
+.stats{color:var(--coffee);font-variant-numeric:tabular-nums}
+.customer:last-child{border-bottom:0}
+.promo img{box-shadow:0 5px 16px rgba(43,33,27,.08)}
+@media(max-width:650px){.wrap{padding-top:20px}.card{border-radius:21px}}
 </style></head><body><main class="wrap"><div class="brand">КОФЕЙНИК · ПАНЕЛЬ ВЛАДЕЛЬЦА</div><h1>Управление кофейней</h1><p class="muted">Закрытый доступ. Начисляй бонусы, смотри клиентов и публикуй акции.</p>
 <section id="login" class="card"><h2 id="loginTitle">Вход владельца</h2><div id="setupInfo" class="hidden"><p>Первоначальная настройка аккаунта <b>admin</b>. Придумай пароль от 10 символов.</p></div><form id="loginForm"><label>Ник</label><input id="nick" value="admin" autocomplete="username" required><label>Пароль</label><input id="pass" type="password" minlength="8" required autocomplete="current-password"><button class="full" id="loginBtn">Войти</button></form><div id="msg" class="msg hidden"></div></section>
 <div id="dashboard" class="hidden"><div class="tabs"><button class="tab active" data-tab="scan">Сканер QR</button><button class="tab" data-tab="customers">Клиенты</button><button class="tab" data-tab="promos">Акции</button><button class="tab" data-tab="stats">Статистика</button><button class="tab" id="logout" style="margin-left:auto">Выйти</button></div>
