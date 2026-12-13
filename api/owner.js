@@ -3,8 +3,13 @@ module.exports=async(req,res)=>{try{
 const actor=await owner(req);
 if(req.method==='GET'){
 await sql`ALTER TABLE kofeinik_users ADD COLUMN IF NOT EXISTS avatar_data TEXT`;
-const customers=await sql`SELECT u.id,u.nickname,u.qr_token,u.avatar_data,u.created_at,COALESCE(b.points,0)::int AS points FROM kofeinik_users u LEFT JOIN kofeinik_balances b ON b.user_id=u.id WHERE u.role='customer' ORDER BY u.created_at DESC LIMIT 500`;
-return send(res,200,{customers});
+await sql`CREATE TABLE IF NOT EXISTS kofeinik_daily_activity (user_id UUID NOT NULL REFERENCES kofeinik_users(id) ON DELETE CASCADE, activity_date DATE NOT NULL, PRIMARY KEY(user_id,activity_date))`;
+const [customers,summary,days]=await Promise.all([
+sql`SELECT u.id,u.nickname,u.qr_token,u.avatar_data,u.created_at,COALESCE(b.points,0)::int AS points FROM kofeinik_users u LEFT JOIN kofeinik_balances b ON b.user_id=u.id WHERE u.role='customer' ORDER BY u.created_at DESC LIMIT 500`,
+sql`SELECT (SELECT COUNT(*)::int FROM kofeinik_daily_activity WHERE activity_date=(now() AT TIME ZONE 'Europe/Minsk')::date) AS active_today, COALESCE(SUM(CASE WHEN delta>0 AND (created_at AT TIME ZONE 'Europe/Minsk')::date=(now() AT TIME ZONE 'Europe/Minsk')::date THEN delta ELSE 0 END),0)::int AS credited_today, COALESCE(SUM(CASE WHEN delta<0 AND (created_at AT TIME ZONE 'Europe/Minsk')::date=(now() AT TIME ZONE 'Europe/Minsk')::date THEN -delta ELSE 0 END),0)::int AS debited_today, COALESCE(SUM(CASE WHEN delta>0 THEN delta ELSE 0 END),0)::int AS credited_all, COALESCE(SUM(CASE WHEN delta<0 THEN -delta ELSE 0 END),0)::int AS debited_all FROM kofeinik_ledger`,
+sql`WITH dates AS (SELECT generate_series((now() AT TIME ZONE 'Europe/Minsk')::date-6,(now() AT TIME ZONE 'Europe/Minsk')::date,interval '1 day')::date AS day) SELECT dates.day, (SELECT COUNT(*)::int FROM kofeinik_daily_activity a WHERE a.activity_date=dates.day) AS active_users, COALESCE(SUM(CASE WHEN l.delta>0 THEN l.delta ELSE 0 END),0)::int AS credited, COALESCE(SUM(CASE WHEN l.delta<0 THEN -l.delta ELSE 0 END),0)::int AS debited FROM dates LEFT JOIN kofeinik_ledger l ON (l.created_at AT TIME ZONE 'Europe/Minsk')::date=dates.day GROUP BY dates.day ORDER BY dates.day`
+]);
+return send(res,200,{customers,stats:{today:summary[0],days}});
 }
 if(req.method==='POST'){
 const {qrToken,delta,reason}=req.body||{};
