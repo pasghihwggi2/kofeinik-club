@@ -2,7 +2,8 @@ const {sql,send,owner}=require('./_lib');
 module.exports=async(req,res)=>{try{
 const actor=await owner(req);
 if(req.method==='GET'){
-const customers=await sql`SELECT u.id,u.nickname,u.qr_token,u.created_at,COALESCE(b.points,0)::int AS points FROM kofeinik_users u LEFT JOIN kofeinik_balances b ON b.user_id=u.id WHERE u.role='customer' ORDER BY u.created_at DESC LIMIT 500`;
+await sql`ALTER TABLE kofeinik_users ADD COLUMN IF NOT EXISTS avatar_data TEXT`;
+const customers=await sql`SELECT u.id,u.nickname,u.qr_token,u.avatar_data,u.created_at,COALESCE(b.points,0)::int AS points FROM kofeinik_users u LEFT JOIN kofeinik_balances b ON b.user_id=u.id WHERE u.role='customer' ORDER BY u.created_at DESC LIMIT 500`;
 return send(res,200,{customers});
 }
 if(req.method==='POST'){
