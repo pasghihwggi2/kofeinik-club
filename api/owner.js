@@ -12,7 +12,7 @@ const {qrToken,delta,reason,coffeeCount,redeemCoffee}=req.body||{};
 if(!qrToken)throw Object.assign(new Error('Не указан QR-код клиента'),{status:400});
 if(coffeeCount!==undefined){
 const count=Number(coffeeCount);if(!Number.isInteger(count)||count<1||count>100)throw Object.assign(new Error('Укажите количество кофе от 1 до 100'),{status:400});
-const rows=await sql`WITH target AS (SELECT id FROM kofeinik_users WHERE qr_token=${qrToken} AND role='customer'), changed AS (INSERT INTO kofeinik_coffee_stamps(user_id,progress,rewards_available) SELECT id,0,0 FROM target ON CONFLICT(user_id) DO UPDATE SET progress=(kofeinik_coffee_stamps.progress+${count})%5,rewards_available=kofeinik_coffee_stamps.rewards_available+((kofeinik_coffee_stamps.progress+${count})/5),updated_at=now() RETURNING progress,rewards_available) SELECT progress,rewards_available FROM changed`;
+const rows=await sql`WITH target AS (SELECT id FROM kofeinik_users WHERE qr_token=${qrToken} AND role='customer'), changed AS (INSERT INTO kofeinik_coffee_stamps(user_id,progress,rewards_available) SELECT id,${count}%5,${count}/5 FROM target ON CONFLICT(user_id) DO UPDATE SET progress=(kofeinik_coffee_stamps.progress+${count})%5,rewards_available=kofeinik_coffee_stamps.rewards_available+((kofeinik_coffee_stamps.progress+${count})/5),updated_at=now() RETURNING progress,rewards_available) SELECT progress,rewards_available FROM changed`;
 if(!rows.length)throw Object.assign(new Error('QR-код не найден'),{status:404});
 return send(res,200,{ok:true,...rows[0]});
 }
