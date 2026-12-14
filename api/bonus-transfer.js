@@ -17,6 +17,12 @@ const raw=crypto.randomBytes(24).toString('base64url');
 const rows=await sql`INSERT INTO kofeinik_bonus_transfers(sender_id,amount,code_hash,expires_at) VALUES(${actor.id},${n},${hashCode(raw)},now()+interval '2 minutes') RETURNING id,amount,expires_at`;
 return send(res,200,{ok:true,code:raw,amount:rows[0].amount,expiresAt:rows[0].expires_at});
 }
+if(action==='preview'){
+if(typeof code!=='string'||code.length<20||code.length>100)throw Object.assign(new Error('Код NFC-соединения недействителен'),{status:400});
+const rows=await sql`SELECT t.amount,u.nickname AS sender FROM kofeinik_bonus_transfers t JOIN kofeinik_users u ON u.id=t.sender_id WHERE t.code_hash=${hashCode(code)} AND t.status='pending' AND t.expires_at>now() AND t.sender_id<>${actor.id} LIMIT 1`;
+if(!rows.length)throw Object.assign(new Error('Перевод недоступен или уже истёк'),{status:409});
+return send(res,200,{ok:true,amount:rows[0].amount,sender:rows[0].sender});
+}
 if(action==='accept'){
 if(typeof code!=='string'||code.length<20||code.length>100)throw Object.assign(new Error('Код NFC-соединения недействителен'),{status:400});
 const digest=hashCode(code);
