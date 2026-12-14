@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Кофейник</string>
+    <string name="nfc_service_description">Передача бонусов Кофейника</string>
+    <string name="nfc_transfer_description">Защищённое соединение для передачи бонусов</string>
+</resources>

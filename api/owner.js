@@ -2,6 +2,8 @@ const {sql,send,owner}=require('./_lib');
 module.exports=async(req,res)=>{try{
 const actor=await owner(req);
 if(req.method==='GET'){
+await sql`CREATE TABLE IF NOT EXISTS kofeinik_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)`;
+const flags=await sql`SELECT value FROM kofeinik_settings WHERE key='nfc_bonus_transfer' LIMIT 1`;
 await sql`ALTER TABLE kofeinik_users ADD COLUMN IF NOT EXISTS avatar_data TEXT`;
 await sql`CREATE TABLE IF NOT EXISTS kofeinik_daily_activity (user_id UUID NOT NULL REFERENCES kofeinik_users(id) ON DELETE CASCADE, activity_date DATE NOT NULL, PRIMARY KEY(user_id,activity_date))`;
 const [customers,summary,days]=await Promise.all([
@@ -9,10 +11,16 @@ sql`SELECT u.id,u.nickname,u.qr_token,u.avatar_data,u.created_at,COALESCE(b.poin
 sql`SELECT (SELECT COUNT(*)::int FROM kofeinik_daily_activity WHERE activity_date=(now() AT TIME ZONE 'Europe/Minsk')::date) AS active_today, COALESCE(SUM(CASE WHEN delta>0 AND (created_at AT TIME ZONE 'Europe/Minsk')::date=(now() AT TIME ZONE 'Europe/Minsk')::date THEN delta ELSE 0 END),0)::int AS credited_today, COALESCE(SUM(CASE WHEN delta<0 AND (created_at AT TIME ZONE 'Europe/Minsk')::date=(now() AT TIME ZONE 'Europe/Minsk')::date THEN -delta ELSE 0 END),0)::int AS debited_today, COALESCE(SUM(CASE WHEN delta>0 THEN delta ELSE 0 END),0)::int AS credited_all, COALESCE(SUM(CASE WHEN delta<0 THEN -delta ELSE 0 END),0)::int AS debited_all FROM kofeinik_ledger`,
 sql`WITH dates AS (SELECT generate_series((now() AT TIME ZONE 'Europe/Minsk')::date-6,(now() AT TIME ZONE 'Europe/Minsk')::date,interval '1 day')::date AS day) SELECT dates.day, (SELECT COUNT(*)::int FROM kofeinik_daily_activity a WHERE a.activity_date=dates.day) AS active_users, COALESCE(SUM(CASE WHEN l.delta>0 THEN l.delta ELSE 0 END),0)::int AS credited, COALESCE(SUM(CASE WHEN l.delta<0 THEN -l.delta ELSE 0 END),0)::int AS debited FROM dates LEFT JOIN kofeinik_ledger l ON (l.created_at AT TIME ZONE 'Europe/Minsk')::date=dates.day GROUP BY dates.day ORDER BY dates.day`
 ]);
-return send(res,200,{customers,stats:{today:summary[0],days}});
+return send(res,200,{customers,stats:{today:summary[0],days},featureFlags:{nfcBonusTransfer:flags[0]?.value==='true'}});
 }
 if(req.method==='POST'){
-const {qrToken,delta,reason}=req.body||{};
+const {qrToken,delta,reason,action,enabled}=req.body||{};
+if(action==='feature_flags'){
+if(typeof enabled!=='boolean')throw Object.assign(new Error('Некорректное значение переключателя'),{status:400});
+await sql`CREATE TABLE IF NOT EXISTS kofeinik_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)`;
+await sql`INSERT INTO kofeinik_settings(key,value) VALUES ('nfc_bonus_transfer',${String(enabled)}) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value`;
+return send(res,200,{ok:true,nfcBonusTransfer:enabled});
+}
 if(!qrToken)throw Object.assign(new Error('Не указан QR-код клиента'),{status:400});
 const n=Number(delta);
 if(!Number.isInteger(n)||n===0||Math.abs(n)>10000)throw Object.assign(new Error('Укажите целое число бонусов от -10000 до 10000, кроме нуля'),{status:400});
