@@ -35,9 +35,9 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
     }
 
     private class NfcBridge {
-        @JavascriptInterface public void publishTransferCode(String code) {
+        @JavascriptInterface public void publishTransferCode(String code, long expiresAt) {
             if (code == null || code.length() < 20 || code.length() > 100) return;
-            getSharedPreferences("kofeinik_nfc", MODE_PRIVATE).edit().putString("transfer_code", code).apply();
+            getSharedPreferences("kofeinik_nfc", MODE_PRIVATE).edit().putString("transfer_code", code).putLong("transfer_expires", expiresAt).apply();
         }
         @JavascriptInterface public void clearTransferCode() {
             getSharedPreferences("kofeinik_nfc", MODE_PRIVATE).edit().remove("transfer_code").apply();
