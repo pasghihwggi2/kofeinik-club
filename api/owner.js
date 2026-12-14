@@ -12,8 +12,17 @@ sql`WITH dates AS (SELECT generate_series((now() AT TIME ZONE 'Europe/Minsk')::d
 return send(res,200,{customers,stats:{today:summary[0],days}});
 }
 if(req.method==='POST'){
-const {qrToken,delta,reason}=req.body||{};
+const {qrToken,delta,reason,action,amount,percent}=req.body||{};
 if(!qrToken)throw Object.assign(new Error('Не указан QR-код клиента'),{status:400});
+if(action==='redeem'){
+const purchase=Number(amount),rate=Number(percent);
+if(!Number.isFinite(purchase)||purchase<=0||purchase>1000)throw Object.assign(new Error('Укажи сумму покупки от 0.01 до 1000 BYN'),{status:400});
+if(!Number.isFinite(rate)||rate<1||rate>50)throw Object.assign(new Error('Бонусами можно оплатить от 1% до 50% покупки'),{status:400});
+const rows=await sql`WITH target AS (SELECT id FROM kofeinik_users WHERE qr_token=${qrToken} AND role='customer'), calc AS (SELECT b.user_id,b.points,LEAST(b.points,FLOOR(LEAST(${purchase}*${rate}/10,${purchase}*5)+0.00000001)::int) AS debit FROM kofeinik_balances b JOIN target t ON t.id=b.user_id), changed AS (UPDATE kofeinik_balances b SET points=b.points-c.debit,updated_at=now() FROM calc c WHERE b.user_id=c.user_id AND c.debit>0 RETURNING b.user_id,b.points,c.debit), added AS (INSERT INTO kofeinik_ledger(user_id,delta,reason,actor_id) SELECT user_id,-debit,'Оплата покупки '+${purchase.toFixed(2)}+' BYN · скидка '+${rate}+'%',${actor.id} FROM changed RETURNING user_id,delta) SELECT changed.points,changed.debit FROM changed JOIN added USING(user_id)`;
+if(!rows.length){const found=await sql`SELECT u.id,COALESCE(b.points,0)::int AS points FROM kofeinik_users u LEFT JOIN kofeinik_balances b ON b.user_id=u.id WHERE u.qr_token=${qrToken} AND u.role='customer' LIMIT 1`;if(!found.length)throw Object.assign(new Error('QR-код не найден'),{status:404});throw Object.assign(new Error('У клиента нет бонусов для списания'),{status:400})}
+const redeemed=Number(rows[0].debit),payable=Math.max(0,Math.round((purchase-redeemed/10)*100)/100);
+return send(res,200,{ok:true,redeemed,points:rows[0].points,discount:redeemed/10,payable});
+}
 const n=Number(delta);
 if(!Number.isInteger(n)||n===0||Math.abs(n)>10000)throw Object.assign(new Error('Укажите целое число бонусов от -10000 до 10000, кроме нуля'),{status:400});
 const why=String(reason|| (n>0?'Начисление бонусов':'Списание бонусов')).slice(0,150);
