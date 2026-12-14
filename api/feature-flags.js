@@ -1,2 +1,0 @@
-const {sql,send}=require('./_lib');
-module.exports=async(req,res)=>{try{if(req.method!=='GET')throw Object.assign(new Error('Метод не поддерживается'),{status:405});await sql`CREATE TABLE IF NOT EXISTS kofeinik_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)`;const rows=await sql`SELECT value FROM kofeinik_settings WHERE key='nfc_bonus_transfer' LIMIT 1`;return send(res,200,{nfcBonusTransfer:rows[0]?.value==='true'});}catch(e){return send(res,e.status||500,{error:e.message||'Внутренняя ошибка'});}};
