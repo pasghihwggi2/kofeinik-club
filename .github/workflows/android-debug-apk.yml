@@ -1,7 +1,6 @@
 name: Build Android beta APK
 on:
   push:
-    branches: [main]
     paths:
       - "android/**"
       - ".github/workflows/android-debug-apk.yml"
