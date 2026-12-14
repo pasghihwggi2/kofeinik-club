@@ -20,7 +20,8 @@ public class NfcTransferService extends HostApduService {
             command[0] == (byte)0x80 && command[1] == (byte)0xCA) {
             SharedPreferences prefs = getSharedPreferences("kofeinik_nfc", MODE_PRIVATE);
             String code = prefs.getString("transfer_code", "");
-            if (code.isEmpty()) return UNKNOWN;
+            long expires = prefs.getLong("transfer_expires", 0L);
+            if (code.isEmpty() || expires < System.currentTimeMillis()) return UNKNOWN;
             byte[] data = code.getBytes(StandardCharsets.UTF_8);
             byte[] response = new byte[data.length + 2];
             System.arraycopy(data, 0, response, 0, data.length);
