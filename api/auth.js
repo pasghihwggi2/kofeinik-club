@@ -2,7 +2,7 @@ const {sql,send,only,hash,verify,sign}=require('./_lib');
 module.exports=async(req,res)=>{try{
 only(req,'POST');const {action,nickname,password}=req.body||{};const nick=String(nickname||'').trim().toLowerCase();
 if(!/^[a-z0-9_]{3,24}$/.test(nick))throw Object.assign(new Error('Ник: 3–24 символа, латиница, цифры и _'),{status:400});
-if(typeof password!=='string'||password.length<8||password.length>128)throw Object.assign(new Error('Пароль должен содержать от 8 до 128 символов'),{status:400});
+if(typeof password!=='string'||password.length<5||password.length>128)throw Object.assign(new Error('Пароль должен содержать от 5 до 128 символов'),{status:400});
 if(action==='register'){
 const rows=await sql`INSERT INTO kofeinik_users(nickname,password_hash,role) VALUES(${nick},${hash(password)},'customer') ON CONFLICT(nickname) DO NOTHING RETURNING id,nickname,role,qr_token`;
 if(!rows.length)throw Object.assign(new Error('Этот ник уже занят'),{status:409});
