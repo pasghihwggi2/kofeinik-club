@@ -155,21 +155,22 @@ button:disabled{transform:none}
   #dashboard .owner-panel { display:block; width:100% !important; min-width:0 !important; }
   #dashboard .owner-panel.hidden { display:none !important; }
   #dashboard #reader {
+    display:block !important;
     width:100% !important;
-    max-width:420px !important;
-    min-height:0 !important;
-    max-height:300px !important;
+    max-width:520px !important;
+    min-height:150px !important;
     height:auto !important;
-    overflow:hidden !important;
+    max-height:none !important;
+    overflow:visible !important;
   }
   #dashboard #reader video,
   #dashboard #reader canvas {
     display:block !important;
     width:100% !important;
     max-width:100% !important;
-    max-height:280px !important;
+    max-height:none !important;
     height:auto !important;
-    object-fit:cover !important;
+    object-fit:contain !important;
   }
 }
 @media screen and (max-width:380px) {
@@ -208,7 +209,28 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.query
 $('#logout').onclick=()=>{localStorage.removeItem('kf_owner_token');location.reload()};
 
 function playScanSound(){try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;const ctx=new AudioCtx(),now=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(880,now);osc.frequency.setValueAtTime(1320,now+.09);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.16,now+.015);gain.gain.exponentialRampToValueAtTime(.0001,now+.23);osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+.24);osc.onended=()=>ctx.close()}catch(e){}}
-async function scanStart(){if(!window.Html5Qrcode||scanner)return;try{scanner=new Html5Qrcode('reader');await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:230,height:230}},async text=>{playScanSound();qrToken=text;await scanner.stop();scanner=null;await showClient(text)},()=>{})}catch(e){$('#reader').innerHTML='<p class="muted">Не удалось включить камеру. Проверь разрешение браузера и HTTPS.</p>'}}
+function cameraMessage(message){const el=$('#reader');el.innerHTML='';const p=document.createElement('p');p.className='muted';p.textContent=message;const b=document.createElement('button');b.type='button';b.textContent='Запустить камеру';b.style.margin='10px 0';b.onclick=()=>scanStart();el.append(p,b)}
+async function scanStart(){
+  if(scanner)return;
+  if(!window.Html5Qrcode){cameraMessage('Модуль камеры не загрузился. Проверь интернет и нажми «Запустить камеру» ещё раз.');return}
+  try{
+    $('#reader').innerHTML='';
+    scanner=new Html5Qrcode('reader');
+    await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:230,height:230}},async text=>{
+      playScanSound();qrToken=text;
+      const active=scanner;
+      try{if(active)await active.stop()}catch(e){}
+      try{if(active)await active.clear()}catch(e){}
+      scanner=null;
+      await showClient(text)
+    },()=>{})
+  }catch(e){
+    const reason=(e&&e.message)?e.message:String(e||'неизвестная ошибка');
+    const active=scanner;scanner=null;
+    try{if(active)await active.clear()}catch(ignore){}
+    cameraMessage('Не удалось запустить камеру: '+reason+'. Разреши доступ к камере в браузере и нажми кнопку ниже.')
+  }
+}
 async function showClient(q){try{const d=await api('owner');const c=d.customers.find(x=>x.qr_token===q);if(!c)throw Error('QR-код не найден');if(c.is_blocked)throw Error('Профиль клиента временно заблокирован');scannedBalance=Number(c.points)||0;scannedCoffee={stamps:Number(c.coffee_stamps)||0,rewards:Number(c.coffee_rewards)||0};coffeeStampAddedForScan=false;$('#clientName').textContent=c.nickname+' · '+scannedBalance+' бонусов';renderScanCoffee();$('#clientAvatar').src=c.avatar_data||'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2250%22 fill=%22%23eee6dc%22/%3E%3Ccircle cx=%2250%22 cy=%2238%22 r=%2218%22 fill=%22%23a58b76%22/%3E%3Cpath d=%22M15 95c3-22 17-33 35-33s32 11 35 33%22 fill=%22%23a58b76%22/%3E%3C/svg%3E';$('#purchaseAmount').value='';purchaseBonus();$('#redeemPanel').classList.add('hidden');$('#scanResult').classList.remove('hidden');$('#scanMsg').classList.add('hidden')}catch(e){notice($('#scanMsg'),e.message,true);scanStart()}}
 function renderScanCoffee(){const s=Math.max(0,Math.min(4,scannedCoffee.stamps)),r=Math.max(0,scannedCoffee.rewards);$('#scanCoffeeProgress').textContent='Штампы: '+s+' из 5 · Бесплатных кофе: '+r;$('#redeemCoffee').disabled=r<1;$('#addCoffeeStamp').disabled=coffeeStampAddedForScan;$('#addCoffeeStamp').textContent=coffeeStampAddedForScan?'Покупка отмечена':'Отметить покупку'}
 $('#addCoffeeStamp').onclick=async()=>{if(!qrToken)return;$('#addCoffeeStamp').disabled=true;try{const d=await api('owner',{method:'POST',body:JSON.stringify({qrToken,action:'coffeeStamp'})});scannedCoffee={stamps:d.stamps,rewards:d.rewards};coffeeStampAddedForScan=true;renderScanCoffee();notice($('#scanMsg'),d.rewardEarned?'Пятый штамп! Клиент получил бесплатный кофе 🎁':'Покупка отмечена в кофейной карте ☕');await customers()}catch(e){notice($('#scanMsg'),e.message,true);renderScanCoffee()}};
