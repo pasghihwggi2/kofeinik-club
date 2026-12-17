@@ -1,6 +1,6 @@
-const {sql,send,user}=require('./_lib');
+const {sql,send,customer}=require('./_lib');
 module.exports=async(req,res)=>{try{
- const u=user(req);if(u.role!=='customer')throw Object.assign(new Error('Недостаточно прав'),{status:403});
+ const u=await customer(req);
  if(req.method==='DELETE'){
   await sql`CREATE TABLE IF NOT EXISTS kofeinik_push_subscriptions (id BIGSERIAL PRIMARY KEY,user_id TEXT NOT NULL,endpoint TEXT NOT NULL UNIQUE,p256dh TEXT NOT NULL,auth TEXT NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
   const removed=await sql`WITH target AS MATERIALIZED (SELECT id FROM kofeinik_users WHERE id=${u.id} AND role='customer'), removed_push AS (DELETE FROM kofeinik_push_subscriptions WHERE user_id=${String(u.id)} AND EXISTS(SELECT 1 FROM target) RETURNING id), removed_ledger AS (DELETE FROM kofeinik_ledger WHERE user_id IN (SELECT id FROM target) RETURNING id), removed_balance AS (DELETE FROM kofeinik_balances WHERE user_id IN (SELECT id FROM target) RETURNING user_id), removed_user AS (DELETE FROM kofeinik_users WHERE id IN (SELECT id FROM target) AND role='customer' AND (SELECT count(*) FROM removed_balance)>=0 AND (SELECT count(*) FROM removed_ledger)>=0 AND (SELECT count(*) FROM removed_push)>=0 RETURNING id) SELECT id FROM removed_user`;
