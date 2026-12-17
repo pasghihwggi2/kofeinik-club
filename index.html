@@ -171,6 +171,85 @@ input:focus{border-color:#6f9a7e;box-shadow:0 0 0 4px #6f9a7e1b}
   #app .client-nav { left:7px !important; right:7px !important; height:62px !important; min-height:62px !important; }
   #app .client-nav > button.nav-item { height:48px !important; min-height:48px !important; max-height:48px !important; font-size:9px !important; }
 }
+
+/* Phone devices: never render the desktop sidebar navigation. */
+@media screen and (max-width: 1024px), screen and (pointer: coarse) {
+  #app .client-layout {
+    display:block !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:0 !important;
+    width:100% !important;
+    min-width:0 !important;
+  }
+  #app .client-nav {
+    position:fixed !important;
+    inset:auto 10px calc(10px + env(safe-area-inset-bottom)) 10px !important;
+    display:grid !important;
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    grid-template-rows:58px !important;
+    grid-auto-rows:58px !important;
+    align-items:center !important;
+    justify-items:stretch !important;
+    width:auto !important;
+    height:70px !important;
+    min-height:70px !important;
+    max-height:70px !important;
+    padding:6px !important;
+    margin:0 !important;
+    gap:4px !important;
+    transform:none !important;
+    overflow:hidden !important;
+    border-radius:18px !important;
+    z-index:99999 !important;
+    background:#173e33 !important;
+  }
+  #app .client-nav > .nav-item,
+  #app .client-nav > button.nav-item {
+    position:relative !important;
+    inset:auto !important;
+    display:flex !important;
+    grid-column:auto !important;
+    grid-row:1 !important;
+    align-self:center !important;
+    justify-self:stretch !important;
+    width:100% !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    height:56px !important;
+    min-height:56px !important;
+    max-height:56px !important;
+    padding:4px 1px !important;
+    margin:0 !important;
+    flex:none !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:3px !important;
+    border-radius:12px !important;
+    font-size:10px !important;
+    line-height:1.1 !important;
+    white-space:nowrap !important;
+    overflow:hidden !important;
+    background:transparent !important;
+    color:#c5d6ca !important;
+  }
+  #app .client-nav > .nav-item.active,
+  #app .client-nav > button.nav-item.active {
+    background:#fff !important;
+    color:#173e33 !important;
+    box-shadow:none !important;
+  }
+  #app .client-nav .nav-icon {
+    display:block !important;
+    width:auto !important;
+    height:auto !important;
+    margin:0 !important;
+    font-size:18px !important;
+    line-height:1 !important;
+  }
+  #app .client-main { min-width:0 !important; width:100% !important; }
+  #app .wrap { padding:14px 12px calc(100px + env(safe-area-inset-bottom)) !important; }
+}
 </style></head><body class="checking-maintenance"><main class="wrap"><section id="maintenanceScreen" class="card maintenance-screen hidden"><div class="brick">🧱</div><div class="brand">КОФЕЙНЯ · КОФЕЙНИК</div><h1>Сайт временно недоступен</h1><p class="muted">Мы проводим технический перерыв, чтобы всё работало ещё лучше.</p><h2>Скоро всё заработает!</h2></section><div class="topbar"><div class="top-brand"><span class="brand-icon">☕</span><span>КОФЕЙНИК</span></div><div id="profileBox" class="profile-box"><img id="profileAvatar" class="profile-avatar" alt="Фото профиля"><div><div id="profileName" class="profile-name"></div><button id="changeAvatar" class="profile-edit" type="button">Изменить фото</button></div><input id="avatarFile" type="file" accept="image/*" class="hidden"></div></div>
 <header id="welcomeHero" class="hero"><span class="hero-kicker">☕ ТВОЯ КОФЕЙНАЯ ИСТОРИЯ</span><h1>Каждая чашка<br>становится ближе.</h1><p>Копи бонусы, собирай штампы и забирай свой любимый кофе в «Кофейнике».</p></header>
 <section id="auth" class="card"><div class="tabs"><button class="tab active" id="loginTab">Войти</button><button class="tab" id="regTab">Регистрация</button></div><form id="authForm"><label>Ник</label><input id="nick" autocomplete="username" minlength="3" maxlength="24" required placeholder="Например, coffee_fan"><label>Пароль</label><input id="pass" type="password" autocomplete="current-password" minlength="5" required placeholder="Минимум 5 символов"><button class="full" id="authBtn">Войти</button></form><p id="msg" class="small"></p><p class="small muted">Только ник и пароль. Email и Google не нужны.</p></section>
