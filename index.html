@@ -1,79 +1,109 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2b211b"><title>Кофейник — бонусная карта</title><style>
-:root{--ink:#2b211b;--muted:#82766c;--cream:#f6f1e9;--paper:#fffdfa;--coffee:#704a35;--gold:#c89a59;--line:#e9dfd3}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:760px;margin:auto;padding:24px 18px 60px}.brand{font-size:13px;letter-spacing:.18em;color:var(--coffee);font-weight:800}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}.profile-box{display:none;align-items:center;gap:9px;max-width:65%;background:#fffdfa;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 5px;color:var(--coffee)}.profile-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#eee6dc;flex:none}.profile-name{display:block;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:700}.profile-edit{border:0;background:transparent;color:var(--coffee);padding:4px 2px;font-size:11px;font-weight:700;cursor:pointer}.hero{padding:34px 0 22px}h1{font-size:clamp(34px,8vw,52px);line-height:1.04;margin:10px 0 12px}.muted{color:var(--muted)}.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px;margin:14px 0;box-shadow:0 10px 30px #4c34200a}.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.tabs{display:flex;gap:8px;margin:12px 0}.tab,button{border:0;border-radius:12px;padding:13px 17px;background:var(--ink);color:white;font:inherit;font-weight:700;cursor:pointer}.tab{background:#e8ded2;color:var(--ink)}.tab.active{background:var(--ink);color:white}input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:white;margin:6px 0 12px}label{font-size:13px;font-weight:700;color:var(--muted)}.full{width:100%}.ghost{background:#eee6dc;color:var(--ink)}.danger{background:#a63b2f;color:#fff}.points{font-size:46px;font-weight:800;letter-spacing:-2px}.qr{display:flex;justify-content:center;padding:12px}.qr canvas,.qr img{max-width:100%}.promo{border-top:1px solid var(--line);padding:16px 0}.hidden{display:none}.error{color:#a63b2f}.success{color:#28744a}.small{font-size:13px}.history{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.foot{padding:24px 0;color:var(--muted);font-size:12px;text-align:center}@media(max-width:480px){.wrap{padding:18px 14px 44px}.card{padding:18px}}
-
-/* Небольшое косметическое обновление — без изменения логики приложения */
-:root{--cream:#f4eee5;--paper:#fffefa;--coffee:#765039;--gold:#c69a62;--line:#e8ddcf}
-body{background:radial-gradient(ellipse at 50% 0%,#fffaf2 0%,var(--cream) 58%);}
-.wrap{padding-top:28px}
-.brand{letter-spacing:.16em}
-.hero{padding-top:38px}
-h1{letter-spacing:-.045em}
-.card{border-radius:24px;border-color:#e9dfd3;box-shadow:0 12px 32px rgba(67,43,26,.055),0 2px 6px rgba(67,43,26,.025);transition:box-shadow .2s ease,border-color .2s ease}
-.card:focus-within{border-color:#d8c3aa;box-shadow:0 14px 34px rgba(67,43,26,.08)}
-button{transition:transform .16s ease,background-color .16s ease,box-shadow .16s ease;box-shadow:0 2px 5px rgba(43,33,27,.08)}
-button:hover{transform:translateY(-1px);box-shadow:0 5px 12px rgba(43,33,27,.12)}
-button:active{transform:translateY(0)}
-button:focus-visible,input:focus-visible{outline:3px solid rgba(198,154,98,.32);outline-offset:2px}
-.tab{box-shadow:none}.tab:hover{box-shadow:none;background:#ded0bf}.tab.active{box-shadow:0 3px 9px rgba(43,33,27,.12)}
-input{transition:border-color .16s ease,box-shadow .16s ease}input:focus{border-color:#b98b59;box-shadow:0 0 0 3px rgba(198,154,98,.13);outline:0}
-.points{color:var(--coffee);font-variant-numeric:tabular-nums}
-.promo{padding:18px 0}.promo img{box-shadow:0 5px 16px rgba(43,33,27,.08)}
-.history:last-child{border-bottom:0}
-.profile-box{box-shadow:0 3px 12px rgba(43,33,27,.04);cursor:pointer}
-.foot{letter-spacing:.04em}
-@media(max-width:480px){.hero{padding-top:30px}.card{border-radius:21px}}
- .maintenance-screen{max-width:560px;margin:12vh auto 0;text-align:center;padding:34px 24px}.maintenance-screen .brick{font-size:76px;line-height:1.2;margin-bottom:16px}.maintenance-screen h1{font-size:clamp(28px,7vw,42px);margin:10px 0}.maintenance-screen p{font-size:17px;line-height:1.55}.checking-maintenance .wrap>*:not(#maintenanceScreen){visibility:hidden}body.maintenance-active .wrap>*:not(#maintenanceScreen){display:none!important}body.maintenance-active #maintenanceScreen{display:block!important}
-/* COFFEE CLUB — refreshed visual system */
-:root{--ink:#20352e;--muted:#758078;--cream:#f3f0e8;--paper:#fffdf8;--coffee:#244b3e;--gold:#e5a15b;--line:#e4e6dc;--accent:#d9784d}
-body{background:linear-gradient(145deg,#f6f3eb 0%,#ecefe7 100%);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
-.wrap{max-width:620px;padding:24px 18px 56px}
-.topbar{padding:10px 0 18px;border-bottom:1px solid #dfe4da}
-.brand{font-size:11px;letter-spacing:.2em;color:#527365}
-.hero{padding:34px 0 18px}
-.hero h1{font-size:clamp(38px,9vw,58px);letter-spacing:-.065em;line-height:.98;color:#203c32;margin:12px 0}
-.hero p{font-size:15px;max-width:420px;line-height:1.6;color:#68776e}
-.card{background:rgba(255,253,248,.94);border:1px solid rgba(44,76,62,.1);border-radius:26px;padding:22px;margin:16px 0;box-shadow:0 16px 38px rgba(34,58,46,.065)}
-#app>.card:first-child{background:linear-gradient(145deg,#234b3e,#18372e);color:#fff;border:0;box-shadow:0 22px 48px rgba(29,65,51,.2);overflow:hidden}
-#app>.card:first-child .brand,#app>.card:first-child .muted{color:#d2e0d5}
-#app>.card:first-child .points{color:#fff;font-size:clamp(54px,13vw,72px);line-height:1;margin:8px 0}
-#app>.card:first-child .ghost{background:#e8f0e8;color:#244b3e}
-#app>.card:first-child .qr{background:#fff;border-radius:20px;width:max-content;max-width:100%;margin:18px auto 8px;padding:14px}
-#app>.card:first-child .qr canvas{display:block}
-#app>.card:first-child p{color:#d2e0d5}
-.profile-box{background:#fffdf8;border:1px solid #e4e6dc;border-radius:18px;padding:5px 10px 5px 5px;max-width:72%}
-.profile-edit{color:#527365}
-.tabs{gap:7px;overflow-x:auto;flex-wrap:nowrap;padding:3px 0 8px;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab,button{border-radius:14px;padding:13px 17px;background:#244b3e;color:#fff;box-shadow:none;font-size:14px}
-.tab{background:#e5e9df;color:#385748;white-space:nowrap}
-.tab.active{background:#244b3e;color:#fff}
-button:hover{background:#315e4d;transform:translateY(-1px)}
-button:disabled{opacity:.48;cursor:not-allowed;transform:none}
-.ghost{background:#e9eee6;color:#244b3e}
-.danger{background:#a84432}
-input{border:1px solid #dce3d9;border-radius:14px;background:#fff;padding:15px}
-input:focus{border-color:#6e9a80;box-shadow:0 0 0 4px rgba(80,133,103,.12)}
-label{color:#66776d}
-h2{letter-spacing:-.035em;color:#254438}
-.points{font-variant-numeric:tabular-nums}
-.coffee-loyalty{background:linear-gradient(135deg,#fffaf0,#f6ead7);border-color:#ead9bd}
+:root{--forest:#163d32;--forest-2:#245849;--mint:#dce9df;--cream:#f6f4ed;--paper:#fffefa;--ink:#1d3029;--muted:#758078;--line:#e4e9e1;--orange:#dc875c;--gold:#e8bc78;--shadow:0 18px 50px rgba(27,57,43,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5ef;color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input{font:inherit}button{border:0;cursor:pointer;font-weight:750;transition:transform .18s,background .18s,box-shadow .18s}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.wrap{max-width:1180px;margin:auto;padding:28px 30px 50px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 0 24px}
+.brand{font-size:11px;letter-spacing:.2em;font-weight:850;color:#648071}
+.top-brand{display:flex;align-items:center;gap:12px;color:var(--forest);font-size:15px;letter-spacing:.08em;font-weight:900}
+.brand-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:15px;background:var(--forest);color:#fff;font-size:21px;box-shadow:0 8px 18px #163d3225}
+.profile-box{display:none;align-items:center;gap:10px;max-width:260px;padding:5px 12px 5px 5px;background:#fff;border:1px solid var(--line);border-radius:18px}
+.profile-avatar{width:42px;height:42px;border-radius:14px;object-fit:cover;background:#eee;flex:none}
+.profile-name{font-weight:800;font-size:13px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-edit{display:block;background:transparent;color:#67806f;padding:0;font-size:11px}
+.hero{padding:42px 0 22px;max-width:650px}
+.hero-kicker{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;background:#e6eee6;color:#50705c;border-radius:99px;font-size:11px;font-weight:850;letter-spacing:.1em}
+.hero h1{font-size:clamp(38px,6vw,64px);line-height:.98;letter-spacing:-.065em;margin:19px 0 14px;color:var(--forest)}
+.hero p{font-size:16px;line-height:1.7;color:#78837b;max-width:490px;margin:0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:25px;padding:24px;box-shadow:var(--shadow)}
+#auth{max-width:470px;margin:20px auto 70px;padding:30px}
+#auth:before{content:"";display:block;width:52px;height:5px;border-radius:9px;background:var(--orange);margin-bottom:20px}
+#auth .tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:5px;background:#f0f3ed;border-radius:15px;margin-bottom:24px}
+.tab{padding:12px;border-radius:11px;background:transparent;color:#7a877e}
+.tab.active{background:#fff;color:var(--forest);box-shadow:0 4px 12px #203b2c12}
+label{display:block;color:#6d7c72;font-size:12px;font-weight:800;margin:12px 0 6px}
+input{width:100%;padding:14px 15px;border:1px solid #dfe6de;border-radius:13px;background:#fff;color:var(--ink);outline:0}
+input:focus{border-color:#6f9a7e;box-shadow:0 0 0 4px #6f9a7e1b}
+.full{width:100%}
+#authBtn,.primary{background:var(--forest);color:#fff;padding:14px 18px;border-radius:13px}
+#authBtn{margin-top:12px}
+#authBtn:hover,.primary:hover{background:#285b49;box-shadow:0 8px 18px #163d3226;transform:translateY(-1px)}
+.ghost{background:#eaf0e9;color:var(--forest);padding:12px 16px;border-radius:12px}
+.danger{background:#a84432;color:#fff}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.error{color:#a84432}.success{color:#28744a}
+#app{display:block}
+.app-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:10px 0 26px}
+.app-head h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.055em;color:var(--forest);margin:7px 0}
+.app-head p{margin:0;color:#7a877e}
+.client-layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:28px;align-items:start}
+.client-nav{position:sticky;top:20px;background:#e9eee7;border:1px solid #dfe7df;border-radius:22px;padding:10px;display:grid;gap:5px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;background:transparent;color:#64776a;text-align:left;font-size:13px}
+.nav-item .nav-icon{font-size:18px;width:24px;text-align:center}
+.nav-item.active{background:var(--forest);color:#fff;box-shadow:0 7px 18px #163d3225}
+.client-main{min-width:0}
+.client-view{display:none;animation:fadeIn .22s ease}
+.client-view.active{display:block}
+@keyframes fadeIn{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:none}}
+.balance-hero{position:relative;overflow:hidden;min-height:250px;padding:30px;background:linear-gradient(125deg,#173e33,#2c6651);color:#fff;border:0}
+.balance-hero:after{content:"☕";position:absolute;right:26px;bottom:-38px;font-size:180px;opacity:.075;transform:rotate(-18deg);pointer-events:none}
+.balance-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.balance-hero .brand{color:#b9d1c0}
+.balance-hero .points{font-size:clamp(54px,8vw,82px);font-weight:900;letter-spacing:-.075em;line-height:1;margin:24px 0 5px;color:#fff;font-variant-numeric:tabular-nums}
+.balance-label{color:#c9dacf;font-size:13px}
+.balance-bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:24px}
+.balance-bottom .ghost{background:#f1f5ee;color:var(--forest)}
+.balance-note{font-size:11px;color:#c3d5c9}
+.section-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:28px 0 13px}
+.section-heading h2{margin:0;font-size:22px;letter-spacing:-.04em;color:var(--forest)}
+.section-heading p{margin:0;font-size:12px;color:#8a958c}
+.coffee-loyalty{background:linear-gradient(130deg,#fff8eb,#f4e5cb);border:1px solid #ead8b9;box-shadow:0 15px 40px #77532b0d}
 .coffee-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.coffee-card-head h2{margin:7px 0 16px;font-size:23px}
-.coffee-mark{font-size:32px;background:#f0dfc5;width:58px;height:58px;border-radius:19px;display:grid;place-items:center}
-.coffee-stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:8px 0 16px}
-.coffee-stamp{aspect-ratio:1;border:1.5px dashed #d4b995;border-radius:17px;display:grid;place-items:center;background:rgba(255,255,255,.62);color:#b88c5c;font-size:23px}
-.coffee-stamp.filled{background:#244b3e;border:1px solid #244b3e;color:#fff}
-.coffee-progress{font-weight:800;color:#244b3e;margin:8px 0}
-.coffee-rewards{font-weight:700;color:#bd643d;margin:0 0 8px}
-.promo{border-top:1px solid #e8e8df}
-.history{border-color:#e8e8df}
-.foot{color:#8a958c;letter-spacing:.14em;font-size:10px}
-#auth .tabs{overflow:visible}
-#auth .tabs .tab{flex:1}
-@media(max-width:480px){.wrap{padding:16px 13px 42px}.hero{padding-top:27px}.card{padding:19px;border-radius:23px}.profile-name{max-width:105px}.coffee-stamps{gap:6px}.coffee-stamp{border-radius:13px;font-size:20px}}
-</style></head><body class="checking-maintenance"><main class="wrap"><section id="maintenanceScreen" class="card maintenance-screen hidden"><div class="brick">🧱</div><div class="brand">КОФЕЙНЯ · КОФЕЙНИК</div><h1>Сайт временно недоступен</h1><p class="muted">Мы проводим технический перерыв, чтобы всё работало ещё лучше.</p><h2>Скоро всё заработает!</h2></section><div class="topbar"><div class="brand">КОФЕЙНЯ · КОФЕЙНИК</div><div id="profileBox" class="profile-box"><img id="profileAvatar" class="profile-avatar" alt="Фото профиля"><div><div id="profileName" class="profile-name"></div><button id="changeAvatar" class="profile-edit" type="button">Изменить фото</button></div><input id="avatarFile" type="file" accept="image/*" class="hidden"></div></div><header class="hero"><h1>Твой кофе.<br>Твои бонусы.</h1><p class="muted">Накапливай бонусы с каждой покупкой и следи за акциями «Кофейника».</p></header>
+.coffee-card-head h2{margin:5px 0 18px;font-size:25px;letter-spacing:-.05em;color:#3e4a36}
+.coffee-mark{width:58px;height:58px;display:grid;place-items:center;border-radius:19px;background:#ead7b7;font-size:29px}
+.coffee-stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0 17px}
+.coffee-stamp{aspect-ratio:1;border:1.5px dashed #cbb48d;border-radius:17px;display:grid;place-items:center;background:#fff9ed;color:#b38d58;font-size:22px}
+.coffee-stamp.filled{background:#285747;border:1px solid #285747;color:#fff}
+.coffee-progress{font-weight:850;color:#38513f;margin:8px 0}
+.coffee-rewards{font-weight:800;color:#bd7048;margin:0 0 7px}
+.qr-card{background:#fff;border-radius:24px;padding:25px;text-align:center;border:1px solid var(--line);box-shadow:var(--shadow)}
+.qr-card h2{margin:0 0 6px;color:var(--forest);font-size:24px}
+.qr{display:flex;justify-content:center;padding:22px 10px 12px}
+.qr canvas,.qr img{max-width:100%;border-radius:10px}
+.qr-instruction{max-width:350px;margin:0 auto;color:#849087;font-size:12px}
+.qr-label{display:inline-block;background:#edf2eb;color:#54725e;padding:7px 11px;border-radius:99px;font-size:10px;font-weight:850;letter-spacing:.12em}
+.promo{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.promo:last-child{border-bottom:0}
+.promo img{width:100%;height:112px;object-fit:cover;border-radius:15px}
+.promo .row{display:flex;justify-content:space-between;gap:10px}
+.promo p{font-size:13px;color:#7d8980;margin:7px 0}
+.history{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.history:last-child{border-bottom:0}
+.history b{font-variant-numeric:tabular-nums}
+.view-intro{margin:0 0 18px;color:#7b887e;font-size:13px}
+.foot{padding:34px 0 0;text-align:center;color:#9aa39b;font-size:10px;letter-spacing:.14em}
+.maintenance-screen{max-width:560px;margin:12vh auto 0;text-align:center;padding:34px 24px}.maintenance-screen .brick{font-size:76px;line-height:1.2;margin-bottom:16px}.maintenance-screen h1{font-size:clamp(28px,7vw,42px);margin:10px 0}.maintenance-screen p{font-size:17px;line-height:1.55}.checking-maintenance .wrap>*:not(#maintenanceScreen){visibility:hidden}body.maintenance-active .wrap>*:not(#maintenanceScreen){display:none!important}body.maintenance-active #maintenanceScreen{display:block!important}
+@media(max-width:760px){.wrap{padding:17px 15px 100px}.topbar{padding-bottom:14px}.hero{padding:30px 0 16px}.hero h1{font-size:44px}.client-layout{display:block}.client-nav{position:fixed;z-index:20;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;gap:2px;padding:7px;border-radius:19px;box-shadow:0 12px 35px #152f2530;background:#173e33;border:0}.nav-item{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 4px;color:#c5d6ca;font-size:9px}.nav-item .nav-icon{font-size:18px}.nav-item.active{background:#fff;color:#173e33;box-shadow:none}.app-head{margin:8px 0 20px}.balance-hero{padding:24px;min-height:230px}.balance-hero:after{font-size:130px;right:8px}.balance-bottom{margin-top:19px}.card{padding:20px;border-radius:22px}.coffee-card-head h2{font-size:22px}.coffee-stamps{gap:7px}.coffee-stamp{border-radius:13px;font-size:19px}.promo{grid-template-columns:95px minmax(0,1fr);gap:12px}.promo img{height:96px}}
+@media(max-width:390px){.wrap{padding-left:12px;padding-right:12px}.hero h1{font-size:39px}.nav-item{font-size:8px}.balance-hero{padding:20px}.balance-hero .points{font-size:57px}}
+</style></head><body class="checking-maintenance"><main class="wrap"><section id="maintenanceScreen" class="card maintenance-screen hidden"><div class="brick">🧱</div><div class="brand">КОФЕЙНЯ · КОФЕЙНИК</div><h1>Сайт временно недоступен</h1><p class="muted">Мы проводим технический перерыв, чтобы всё работало ещё лучше.</p><h2>Скоро всё заработает!</h2></section><div class="topbar"><div class="top-brand"><span class="brand-icon">☕</span><span>КОФЕЙНИК</span></div><div id="profileBox" class="profile-box"><img id="profileAvatar" class="profile-avatar" alt="Фото профиля"><div><div id="profileName" class="profile-name"></div><button id="changeAvatar" class="profile-edit" type="button">Изменить фото</button></div><input id="avatarFile" type="file" accept="image/*" class="hidden"></div></div>
+<header class="hero"><span class="hero-kicker">☕ ТВОЯ КОФЕЙНАЯ ИСТОРИЯ</span><h1>Каждая чашка<br>становится ближе.</h1><p>Копи бонусы, собирай штампы и забирай свой любимый кофе в «Кофейнике».</p></header>
 <section id="auth" class="card"><div class="tabs"><button class="tab active" id="loginTab">Войти</button><button class="tab" id="regTab">Регистрация</button></div><form id="authForm"><label>Ник</label><input id="nick" autocomplete="username" minlength="3" maxlength="24" required placeholder="Например, coffee_fan"><label>Пароль</label><input id="pass" type="password" autocomplete="current-password" minlength="5" required placeholder="Минимум 5 символов"><button class="full" id="authBtn">Войти</button></form><p id="msg" class="small"></p><p class="small muted">Только ник и пароль. Email и Google не нужны.</p></section>
-<div id="app" class="hidden"><section class="card"><div class="row"><div><div class="brand">МОЯ БОНУСНАЯ КАРТА</div><div class="points" id="points">0</div><div class="muted">бонусов на счету</div></div><button class="ghost" id="logout">Выйти</button></div><div class="qr"><div id="qrcode"></div></div><p class="small muted" style="text-align:center">Покажи этот QR-код кассиру, чтобы начислить или списать бонусы.</p></section><section class="card coffee-loyalty"><div class="coffee-card-head"><div><div class="brand">КОФЕЙНАЯ КАРТА</div><h2>5 кофе — 6-й бесплатно</h2></div><div class="coffee-mark">☕</div></div><div id="coffeeStamps" class="coffee-stamps"></div><p id="coffeeProgress" class="coffee-progress">Собирай штампы за покупки</p><p id="coffeeRewards" class="coffee-rewards"></p><p class="small muted">Кофейная карта отдельная от бонусного счёта.</p></section><section class="card"><h2>Акции и скидки</h2><div id="promos"><p class="muted">Загружаем акции…</p></div></section><section class="card"><h2>История бонусов</h2><div id="history"></div></section></div><section id="blockedScreen" class="card hidden"><div style="font-size:42px;text-align:center">🔒</div><h2 style="text-align:center">Ваш профиль временно заблокирован</h2><p class="muted" style="text-align:center">Доступ к бонусной карте временно ограничен владельцем кофейни. Если считаете, что это ошибка, обратитесь к владельцу.</p><button class="full" id="blockedLogout">Выйти из аккаунта</button></section><div class="foot">КОФЕЙНИК · Хороший кофе и приятные бонусы</div></main>
+<div id="app" class="hidden">
+<div class="app-head"><div><div class="brand">ЛИЧНЫЙ КАБИНЕТ</div><h1>Привет, <span id="welcomeName">кофеман</span> 👋</h1><p>Твоя карта лояльности всегда под рукой.</p></div><button class="ghost" id="logout">Выйти</button></div>
+<div class="client-layout">
+<aside class="client-nav" aria-label="Навигация"><button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span><span>Главная</span></button><button class="nav-item" data-view="card"><span class="nav-icon">▦</span><span>Моя карта</span></button><button class="nav-item" data-view="offers"><span class="nav-icon">✳</span><span>Акции</span></button><button class="nav-item" data-view="history"><span class="nav-icon">↗</span><span>История</span></button></aside>
+<main class="client-main">
+<section id="view-home" class="client-view active"><div class="card balance-hero"><div class="balance-top"><span class="brand">ТВОЙ БОНУСНЫЙ СЧЁТ</span><span>✦</span></div><div class="points" id="points">0</div><div class="balance-label">бонусов доступно</div><div class="balance-bottom"><span class="balance-note">10 бонусов = 1 BYN</span><button class="ghost" data-view="card">Показать QR-код →</button></div></div>
+<div class="section-heading"><h2>Кофейная карта</h2><p>5 покупок + 1 подарок</p></div><section class="card coffee-loyalty"><div class="coffee-card-head"><div><div class="brand">ТВОЙ СЛЕДУЮЩИЙ ПОДАРОК</div><h2>Пятый штамп — и кофе в подарок</h2></div><div class="coffee-mark">☕</div></div><div id="coffeeStamps" class="coffee-stamps"></div><p id="coffeeProgress" class="coffee-progress">Собирай штампы за покупки</p><p id="coffeeRewards" class="coffee-rewards"></p><p class="small muted">Кофейная карта работает отдельно от бонусного счёта.</p></section>
+<div class="section-heading"><h2>Что нового</h2><p>В кофейне</p></div><div class="card"><div class="row"><div><div class="brand">НЕ ПРОПУСТИ</div><h2 style="margin:5px 0">Акции и специальные предложения</h2><p class="muted small">Смотри свежие предложения и выбирай любимое.</p></div><button class="ghost" data-view="offers">Все акции →</button></div></div></section>
+<section id="view-card" class="client-view"><p class="view-intro">Покажи QR-код кассиру для начисления или списания бонусов.</p><div class="qr-card"><span class="qr-label">ТВОЯ ПЕРСОНАЛЬНАЯ КАРТА</span><h2>Отсканируй меня ☕</h2><p class="muted small">Код привязан к твоему аккаунту</p><div class="qr"><div id="qrcode"></div></div><p class="qr-instruction">Открой эту страницу на кассе и покажи QR-код владельцу кофейни.</p></div><div class="card" style="margin-top:16px"><div class="brand">ТВОЙ БАЛАНС</div><div class="points" id="pointsMirror">0</div><p class="muted small">Бонусы можно использовать для скидки на покупку.</p></div></section>
+<section id="view-offers" class="client-view"><div class="section-heading"><h2>Акции и предложения</h2></div><p class="view-intro">Специальные предложения «Кофейника» — заглядывай почаще.</p><div class="card"><div id="promos"><p class="muted">Загружаем акции…</p></div></div></section>
+<section id="view-history" class="client-view"><div class="section-heading"><h2>История бонусов</h2></div><p class="view-intro">Все начисления и списания по твоей карте.</p><div class="card"><div id="history"></div></div></section>
+</main></div></div><section id="blockedScreen" class="card hidden"><div style="font-size:42px;text-align:center">🔒</div><h2 style="text-align:center">Ваш профиль временно заблокирован</h2><p class="muted" style="text-align:center">Доступ к бонусной карте временно ограничен владельцем кофейни. Если считаете, что это ошибка, обратитесь к владельцу.</p><button class="full" id="blockedLogout">Выйти из аккаунта</button></section><div class="foot">КОФЕЙНИК · Хороший кофе и приятные бонусы</div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script>
 let mode='login',token=localStorage.getItem('kf_token');const $=s=>document.querySelector(s);function message(t,err=false){$('#msg').textContent=t;$('#msg').className='small '+(err?'error':'success')}
 $('#loginTab').onclick=()=>{mode='login';$('#loginTab').classList.add('active');$('#regTab').classList.remove('active');$('#authBtn').textContent='Войти';$('#pass').autocomplete='current-password'};
@@ -84,7 +114,9 @@ async function subscribePushNotifications(){try{if(!('serviceWorker'in navigator
 $('#authForm').onsubmit=async e=>{e.preventDefault();$('#authBtn').disabled=true;try{const d=await api('auth',{method:'POST',body:JSON.stringify({action:mode,nickname:$('#nick').value,password:$('#pass').value})});token=d.token;localStorage.setItem('kf_token',token);if(typeof Notification!=='undefined'&&Notification.permission==='default'&&!localStorage.getItem('kf_push_prompted')){localStorage.setItem('kf_push_prompted','1');try{const permission=await Notification.requestPermission();if(permission==='granted')await subscribePushNotifications()}catch(pushError){console.warn('Notification permission:',pushError.message)}}else if(typeof Notification!=='undefined'&&Notification.permission==='granted'){await subscribePushNotifications()}await load()}catch(e){message(e.message,true)}finally{$('#authBtn').disabled=false}};
 function logoutClient(){localStorage.removeItem('kf_token');token=null;$('#app').classList.add('hidden');$('#blockedScreen').classList.add('hidden');$('#profileBox').style.display='none';$('#auth').classList.remove('hidden')}$('#logout').onclick=logoutClient;$('#blockedLogout').onclick=logoutClient;
 $('#changeAvatar').onclick=()=>$('#avatarFile').click();
-async function load(){try{const d=await api('me');if(d.user.role==='owner'){localStorage.removeItem('kf_token');token=null;throw Error('Для владельца используйте отдельное приложение.')};if(d.blocked||d.user.is_blocked){$('#auth').classList.add('hidden');$('#app').classList.add('hidden');$('#profileBox').style.display='none';$('#blockedScreen').classList.remove('hidden');return}$('#blockedScreen').classList.add('hidden');$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');$('#profileName').textContent=d.user.nickname;$('#profileBox').style.display='flex';$('#profileAvatar').src=d.user.avatar_data||'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2250%22 fill=%22%23eee6dc%22/%3E%3Ccircle cx=%2250%22 cy=%2238%22 r=%2218%22 fill=%22%23a58b76%22/%3E%3Cpath d=%22M15 95c3-22 17-33 35-33s32 11 35 33%22 fill=%22%23a58b76%22/%3E%3C/svg%3E';$('#points').textContent=d.points;renderCoffeeCard(d.coffee_card);$('#qrcode').innerHTML='';new QRCode($('#qrcode'),{text:d.user.qr_token,width:190,height:190,colorDark:'#2b211b',colorLight:'#fffdfa',correctLevel:QRCode.CorrectLevel.H});$('#history').innerHTML=d.history.length?d.history.map(x=>'<div class="history"><span>'+esc(x.reason)+'</span><b class="'+(x.delta>0?'success':'error')+'">'+(x.delta>0?'+':'')+x.delta+'</b></div>').join(''):'<p class="muted">Пока операций нет.</p>';await loadPromos()}catch(e){if(token&&(e.status===401||e.status===403||e.status===404)){localStorage.removeItem('kf_token');token=null}$('#app').classList.add('hidden');$('#blockedScreen').classList.add('hidden');$('#auth').classList.remove('hidden');message(token?'Не удалось подключиться. Профиль сохранён — проверь интернет и попробуй ещё раз.':e.message,true)}}
+async function load(){try{const d=await api('me');if(d.user.role==='owner'){localStorage.removeItem('kf_token');token=null;throw Error('Для владельца используйте отдельное приложение.')};if(d.blocked||d.user.is_blocked){$('#auth').classList.add('hidden');$('#app').classList.add('hidden');$('#profileBox').style.display='none';$('#blockedScreen').classList.remove('hidden');return}$('#blockedScreen').classList.add('hidden');$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');$('#profileName').textContent=d.user.nickname;$('#welcomeName').textContent=d.user.nickname;$('#profileBox').style.display='flex';$('#profileAvatar').src=d.user.avatar_data||'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2250%22 fill=%22%23eee6dc%22/%3E%3Ccircle cx=%2250%22 cy=%2238%22 r=%2218%22 fill=%22%23a58b76%22/%3E%3Cpath d=%22M15 95c3-22 17-33 35-33s32 11 35 33%22 fill=%22%23a58b76%22/%3E%3C/svg%3E';$('#points').textContent=d.points;$('#pointsMirror').textContent=d.points;renderCoffeeCard(d.coffee_card);$('#qrcode').innerHTML='';new QRCode($('#qrcode'),{text:d.user.qr_token,width:190,height:190,colorDark:'#2b211b',colorLight:'#fffdfa',correctLevel:QRCode.CorrectLevel.H});$('#history').innerHTML=d.history.length?d.history.map(x=>'<div class="history"><span>'+esc(x.reason)+'</span><b class="'+(x.delta>0?'success':'error')+'">'+(x.delta>0?'+':'')+x.delta+'</b></div>').join(''):'<p class="muted">Пока операций нет.</p>';await loadPromos()}catch(e){if(token&&(e.status===401||e.status===403||e.status===404)){localStorage.removeItem('kf_token');token=null}$('#app').classList.add('hidden');$('#blockedScreen').classList.add('hidden');$('#auth').classList.remove('hidden');message(token?'Не удалось подключиться. Профиль сохранён — проверь интернет и попробуй ещё раз.':e.message,true)}}
+function switchClientView(view){document.querySelectorAll('.client-view').forEach(el=>el.classList.toggle('active',el.id==='view-'+view));document.querySelectorAll('[data-view]').forEach(el=>el.classList.toggle('active',el.dataset.view===view));if(view==='card'&&token){const p=$('#pointsMirror');if(p)p.textContent=$('#points').textContent}}
+document.querySelectorAll('[data-view]').forEach(el=>el.addEventListener('click',()=>switchClientView(el.dataset.view)));
 function renderCoffeeCard(c){c=c||{stamps:0,rewards:0};const stamps=Math.max(0,Math.min(4,Number(c.stamps)||0)),rewards=Math.max(0,Number(c.rewards)||0);$('#coffeeStamps').innerHTML=Array.from({length:5},(_,i)=>'<div class="coffee-stamp '+(i<stamps?'filled':'')+'"><span>'+(i<stamps?'✓':'☕')+'</span></div>').join('');const left=5-stamps,word=left===1?'покупка':left>=2&&left<=4?'покупки':'покупок';$('#coffeeProgress').textContent=rewards?'Новый бесплатный кофе уже ждёт тебя!':`Ещё ${left} ${word} до подарка`;$('#coffeeRewards').textContent=rewards?'Бесплатных кофе доступно: '+rewards:'Пять покупок — и шестой кофе за счёт кофейни.'}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('#profileAvatar').onclick=e=>{e.stopPropagation();$('#avatarFile').click()};$('#avatarFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Выбери изображение.');return}try{const img=new Image(),url=URL.createObjectURL(file);await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});const canvas=document.createElement('canvas'),size=400;canvas.width=size;canvas.height=size;const scale=Math.max(size/img.width,size/img.height),w=img.width*scale,h=img.height*scale;canvas.getContext('2d').drawImage(img,(size-w)/2,(size-h)/2,w,h);URL.revokeObjectURL(url);let data=canvas.toDataURL('image/jpeg',.78);if(data.length>480000)data=canvas.toDataURL('image/jpeg',.58);if(data.length>500000)throw Error('Фото слишком большое. Выбери другое.');$('#profileAvatar').src=data;await api('profile',{method:'POST',body:JSON.stringify({avatar_data:data})});alert('Фото профиля обновлено! ☕')}catch(err){alert(err.message||'Не удалось загрузить фото');try{const d=await api('me');$('#profileAvatar').src=d.user.avatar_data||''}catch{}}finally{e.target.value=''}};async function loadPromos(){const d=await api('promos');$('#promos').innerHTML=d.promotions.length?d.promotions.map(p=>'<div class="promo">'+(p.image_data?'<img src="'+p.image_data+'" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-bottom:12px">':'')+'<div class="row"><b>'+esc(p.title)+'</b><b>'+esc(p.discount)+'</b></div><p class="muted">'+esc(p.description)+'</p></div>').join(''):'<p class="muted">Скоро здесь появятся акции.</p>'}
