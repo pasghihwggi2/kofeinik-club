@@ -1,71 +1,87 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2b211b"><title>Кофейник — панель владельца</title><script src="https://unpkg.com/html5-qrcode"></script><style>
-:root{--ink:#2b211b;--muted:#82766c;--cream:#f6f1e9;--paper:#fffdfa;--coffee:#704a35;--line:#e9dfd3}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1000px;margin:auto;padding:24px 18px 60px}.brand{font-size:13px;letter-spacing:.18em;color:var(--coffee);font-weight:800}h1{font-size:clamp(30px,6vw,44px);margin:14px 0}.muted{color:var(--muted)}.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab,button{border:0;border-radius:12px;padding:12px 16px;background:var(--ink);color:white;font:inherit;font-weight:700;cursor:pointer}.tab{background:#e8ded2;color:var(--ink)}.tab.active{background:var(--ink);color:white}input,textarea{width:100%;padding:13px;border:1px solid var(--line);border-radius:11px;font:inherit;margin:6px 0 12px}textarea{min-height:80px}label{font-size:13px;font-weight:700;color:var(--muted)}.full{width:100%}.ghost{background:#eee6dc;color:var(--ink)}.hidden{display:none}.msg{padding:12px;border-radius:10px;background:#f2eee8;margin:10px 0}.error{color:#a63b2f}.success{color:#28744a}.customer{padding:13px 0;border-bottom:1px solid var(--line)}.customer small{display:block;color:var(--muted)}#reader{max-width:420px;margin:12px auto}.scan-profile{display:flex;align-items:center;gap:14px;margin:12px 0 18px}.scan-avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid var(--line);background:#eee6dc}.scan-profile h3{margin:0;font-size:22px}.stats{font-size:30px;font-weight:800}.promo{padding:12px 0;border-bottom:1px solid var(--line)}@media(max-width:650px){.grid{grid-template-columns:1fr}.wrap{padding:18px 14px}}
-
-/* Небольшое косметическое обновление — без изменения логики панели */
-:root{--cream:#f4eee5;--paper:#fffefa;--coffee:#765039;--line:#e8ddcf}
-body{background:radial-gradient(ellipse at 50% 0%,#fffaf2 0%,var(--cream) 58%)}
-.wrap{padding-top:28px}
-h1{letter-spacing:-.04em}
-.card{border-radius:23px;border-color:#e9dfd3;box-shadow:0 12px 32px rgba(67,43,26,.055),0 2px 6px rgba(67,43,26,.025);transition:box-shadow .2s ease,border-color .2s ease}
-.card:focus-within{border-color:#d8c3aa;box-shadow:0 14px 34px rgba(67,43,26,.08)}
-button{transition:transform .16s ease,background-color .16s ease,box-shadow .16s ease;box-shadow:0 2px 5px rgba(43,33,27,.08)}
-button:hover{transform:translateY(-1px);box-shadow:0 5px 12px rgba(43,33,27,.12)}
-button:active{transform:translateY(0)}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(198,154,98,.32);outline-offset:2px}
-.tab{box-shadow:none}.tab:hover{box-shadow:none;background:#ded0bf}.tab.active{box-shadow:0 3px 9px rgba(43,33,27,.12)}
-input,textarea{transition:border-color .16s ease,box-shadow .16s ease}
-input:focus,textarea:focus{border-color:#b98b59;box-shadow:0 0 0 3px rgba(198,154,98,.13);outline:0}
-.stats{color:var(--coffee);font-variant-numeric:tabular-nums}
-.customer:last-child{border-bottom:0}
-.promo img{box-shadow:0 5px 16px rgba(43,33,27,.08)}
-@media(max-width:650px){.wrap{padding-top:20px}.card{border-radius:21px}}
- .maintenance-status{font-weight:800;font-size:18px;margin:10px 0}.maintenance-status.on{color:#a63b2f}.maintenance-status.off{color:#28744a}
-/* COFFEE CLUB — refreshed owner dashboard */
-:root{--ink:#20352e;--muted:#758078;--cream:#f3f0e8;--paper:#fffdf8;--coffee:#244b3e;--gold:#e5a15b;--line:#e4e6dc}
-body{background:linear-gradient(145deg,#f6f3eb 0%,#ecefe7 100%);color:#20352e;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
-.wrap{max-width:1080px;padding:28px 22px 64px}
-body>.wrap>.brand{display:inline-flex;background:#e4ece2;padding:9px 13px;border-radius:999px;letter-spacing:.16em}
-h1{font-size:clamp(34px,6vw,52px);letter-spacing:-.06em;color:#203c32;margin:18px 0 8px}
-.card{background:rgba(255,253,248,.96);border:1px solid rgba(44,76,62,.1);border-radius:25px;padding:23px;margin:16px 0;box-shadow:0 16px 38px rgba(34,58,46,.065)}
-.tabs{gap:8px;overflow-x:auto;flex-wrap:nowrap;padding:4px 0 10px;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab,button{border-radius:14px;padding:13px 17px;background:#244b3e;color:#fff;box-shadow:none;font-size:14px;white-space:nowrap}
-.tab{background:#e5e9df;color:#385748}
-.tab.active{background:#244b3e;color:#fff}
-button:hover{background:#315e4d;transform:translateY(-1px)}
-button:disabled{opacity:.48;cursor:not-allowed;transform:none}
-.ghost{background:#e9eee6;color:#244b3e}
-input,textarea{border:1px solid #dce3d9;border-radius:14px;background:#fff;padding:14px}
-input:focus,textarea:focus{border-color:#6e9a80;box-shadow:0 0 0 4px rgba(80,133,103,.12);outline:0}
-label{color:#66776d}
-h2,h3{letter-spacing:-.035em;color:#254438}
-.msg{border-radius:14px;background:#f0f3eb}
-#reader{border-radius:20px;overflow:hidden}
-.scan-profile{background:#f4f3eb;border-radius:19px;padding:12px}
-.scan-avatar{border:3px solid #dce7dc}
-.stats{color:#244b3e}
-.customer{padding:17px 0;border-color:#e8e8df}
-.maintenance-status{border-radius:15px;padding:14px;background:#f0f3eb}
-.coffee-owner-card{background:linear-gradient(135deg,#fffaf0,#f6ead7);border:1px solid #ead9bd;border-radius:20px;padding:18px;margin:18px 0}
-.coffee-owner-card h3{margin:8px 0}
-.coffee-progress{font-weight:800;color:#244b3e;margin:10px 0}
-.coffee-owner-actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
-.promo{border-color:#e8e8df}
-@media(max-width:650px){.wrap{padding:18px 13px 44px}.card{padding:19px;border-radius:22px}.tabs{margin:14px 0}.coffee-owner-actions button{flex:1}}
-</style></head><body><main class="wrap"><div class="brand">КОФЕЙНИК · ПАНЕЛЬ ВЛАДЕЛЬЦА</div><h1>Управление кофейней</h1><p class="muted">Закрытый доступ. Начисляй бонусы, смотри клиентов и публикуй акции.</p>
-<section id="login" class="card"><h2 id="loginTitle">Вход владельца</h2><div id="setupInfo" class="hidden"><p>Первоначальная настройка аккаунта <b>admin</b>. Придумай пароль от 10 символов.</p></div><form id="loginForm"><label>Ник</label><input id="nick" value="admin" autocomplete="username" required><label>Пароль</label><input id="pass" type="password" minlength="8" required autocomplete="current-password"><button class="full" id="loginBtn">Войти</button></form><div id="msg" class="msg hidden"></div></section>
-<div id="dashboard" class="hidden"><div class="tabs"><button class="tab active" data-tab="scan">Сканер QR</button><button class="tab" data-tab="customers">Клиенты</button><button class="tab" data-tab="promos">Акции</button><button class="tab" data-tab="stats">Статистика</button><button class="tab" data-tab="maintenance">Техперерыв</button><button class="tab" id="logout" style="margin-left:auto">Выйти</button></div>
-<section id="scan" class="card"><h2>Сканирование карты</h2><p class="muted">Наведи камеру на QR-код клиента.</p><div id="reader"></div><div id="scanResult" class="hidden"><div class="scan-profile"><img id="clientAvatar" class="scan-avatar" alt="Фото клиента"><h3 id="clientName"></h3></div><div><label>Сумма покупки (BYN)</label><input id="purchaseAmount" type="number" inputmode="decimal" min="0.01" max="1000" step="0.01" placeholder="Например, 12.50"><div class="msg" style="margin:4px 0 14px">К начислению: <b id="calculatedPoints">0 бонусов</b></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="applyPoints" disabled>Начислить бонусы</button><button class="ghost" id="showRedeem">Списать бонусы</button><button class="ghost" id="cancelScan">Другой QR</button></div><div class="coffee-owner-card"><div class="brand">ОТДЕЛЬНАЯ ПРОГРАММА</div><h3>5 кофе — 6-й бесплатно</h3><div id="scanCoffeeProgress" class="coffee-progress">Штампы: 0 из 5 · Бесплатных кофе: 0</div><div class="coffee-owner-actions"><button id="addCoffeeStamp">Отметить покупку</button><button id="redeemCoffee" class="ghost" disabled>Выдать бесплатный кофе</button></div><small class="muted">Штамп и бонусы учитываются независимо друг от друга.</small></div><div id="redeemPanel" class="card hidden" style="margin-top:16px"><h3>Оплата бонусами</h3><label>Скидка бонусами (%) · максимум 50%</label><input id="redeemPercent" type="number" inputmode="numeric" min="1" max="50" step="1" value="30"><div class="msg"><div>Будет списано: <b id="redeemDebit">0 бонусов</b></div><div>Останется бонусов: <b id="redeemBalance">0</b></div><div>К оплате деньгами: <b id="redeemPayable">0.00 BYN</b></div><small id="redeemHint" class="muted"></small></div><button id="confirmRedeem" disabled>Подтвердить списание</button><button class="ghost" id="cancelRedeem">Отмена</button></div></div><div id="scanMsg" class="msg hidden"></div></section>
-<section id="customers" class="card hidden"><div class="row"><h2>Клиенты</h2><button class="ghost" id="refreshCustomers">Обновить</button></div><input id="search" placeholder="Поиск по нику"><div id="customerList"></div></section>
-<section id="stats" class="card hidden"><h2>Статистика кофейни</h2><p class="muted">Активность клиентов и движение бонусов · время Минск</p><div id="statsContent"><p class="muted">Загрузка статистики…</p></div><button class="ghost" id="refreshStats">Обновить статистику</button></section>
-<section id="promos" class="card hidden"><h2>Новая акция</h2><form id="promoForm"><label>Название</label><input id="ptitle" required placeholder="Например, Счастливые часы"><label>Скидка / выгода</label><input id="pdiscount" placeholder="−15% или +20 бонусов"><label>Описание</label><textarea id="pdesc" placeholder="Условия акции"></textarea><label>Картинка акции</label><input id="pimage" type="file" accept="image/*"><img id="pimagePreview" class="hidden" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin:4px 0 14px"><p class="muted">Фото автоматически уменьшается перед загрузкой.</p><button>Опубликовать акцию</button></form><h2>Опубликованные акции</h2><div id="promoList"></div></section>
-<section id="maintenance" class="card hidden"><h2>Технический перерыв</h2><p class="muted">Когда режим включён, клиенты вместо бонусной карты увидят кирпичик и сообщение «Скоро всё заработает!». Панель владельца продолжит работать.</p><div id="maintenanceStatus" class="maintenance-status">Проверяем состояние…</div><button id="maintenanceToggle" class="full">Загрузка…</button><div id="maintenanceMsg" class="msg hidden"></div></section></div></main>
+:root{--forest:#173e33;--forest2:#285b49;--paper:#fffefa;--canvas:#f3f5ef;--ink:#1c3028;--muted:#7a877e;--line:#e2e8df;--gold:#e7bc78;--shadow:0 18px 50px rgba(27,57,43,.07)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea{font:inherit}button{border:0;cursor:pointer;font-weight:750;transition:.18s}button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.wrap{max-width:1440px;margin:auto;padding:28px 32px 55px}
+.brand{font-size:10px;letter-spacing:.2em;color:#6e8878;font-weight:900}
+.owner-intro{padding:18px 0 28px}.owner-intro h1{font-size:clamp(36px,5vw,56px);letter-spacing:-.065em;line-height:1;color:var(--forest);margin:15px 0 10px}.owner-intro p{color:#7b887e;margin:0}
+.owner-logo{display:flex;align-items:center;gap:12px;color:var(--forest);font-weight:900;letter-spacing:.1em}.owner-logo-icon{width:48px;height:48px;border-radius:16px;background:var(--forest);display:grid;place-items:center;color:#fff;font-size:22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:24px;margin:0 0 18px;box-shadow:var(--shadow)}
+#login{max-width:440px;margin:18px auto;padding:30px}
+#login h2{font-size:25px;letter-spacing:-.04em;color:var(--forest)}
+label{display:block;font-size:11px;font-weight:850;color:#718177;margin:13px 0 6px}
+input,textarea{width:100%;padding:13px 14px;border:1px solid #dfe6de;border-radius:12px;background:#fff;color:var(--ink);outline:0}
+input:focus,textarea:focus{border-color:#719a7c;box-shadow:0 0 0 4px #719a7c1c}
+textarea{min-height:100px}
+button{border-radius:12px;padding:12px 16px;background:var(--forest);color:#fff}
+button:hover{background:var(--forest2);transform:translateY(-1px)}
+button:disabled{transform:none}
+.full{width:100%}.ghost{background:#eaf0e9;color:var(--forest)}.ghost:hover{background:#dce8dd}
+.hidden{display:none!important}.muted{color:var(--muted)}
+.msg{padding:12px 14px;border-radius:13px;background:#f0f3ed;margin:12px 0}.error{color:#a84432}.success{color:#28744a}
+#dashboard{display:grid;grid-template-columns:245px minmax(0,1fr);gap:26px;align-items:start}
+.owner-sidebar{position:sticky;top:20px;min-height:calc(100vh - 60px);padding:18px 12px;border-radius:24px;background:var(--forest);color:#fff;display:flex;flex-direction:column;box-shadow:0 18px 45px #173e3325}
+.sidebar-brand{display:flex;align-items:center;gap:11px;padding:4px 8px 25px;color:#fff;font-size:12px;font-weight:900;letter-spacing:.13em}
+.sidebar-brand span:first-child{width:39px;height:39px;border-radius:13px;background:#ffffff1a;display:grid;place-items:center;font-size:19px}
+.sidebar-caption{padding:0 12px 8px;color:#8eaa99;font-size:9px;letter-spacing:.18em;font-weight:900}
+.owner-nav{display:grid;gap:5px}
+.owner-nav .tab{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:transparent;color:#c1d3c7;padding:13px 12px;border-radius:13px;font-size:13px}
+.owner-nav .tab .nav-icon{width:22px;text-align:center;font-size:17px}
+.owner-nav .tab.active{background:#ffffff18;color:#fff;box-shadow:inset 3px 0 #e7bc78}
+.owner-nav .tab:hover{background:#ffffff14;transform:none}
+.sidebar-bottom{margin-top:auto;padding-top:24px}
+.owner-nav .logout{background:#ffffff12;color:#f0c4ae}
+.owner-content{min-width:0}
+.dashboard-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 0 23px}
+.dashboard-top h1{font-size:30px;letter-spacing:-.05em;color:var(--forest);margin:4px 0}
+.dashboard-top p{color:#7c887f;margin:0;font-size:12px}
+.owner-panel{min-width:0;animation:panelIn .2s ease}
+@keyframes panelIn{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}
+.owner-panel h2{font-size:24px;letter-spacing:-.045em;color:var(--forest);margin:0 0 7px}
+.owner-panel h3{color:var(--forest);letter-spacing:-.03em}
+.owner-panel>.muted{font-size:13px;margin:0 0 20px}
+#reader{max-width:520px;margin:20px auto;border-radius:20px;overflow:hidden;background:#f2f4ee;min-height:150px}
+.scan-profile{display:flex;align-items:center;gap:16px;padding:15px;background:#f2f5ef;border-radius:17px;margin:18px 0}
+.scan-avatar{width:70px;height:70px;border-radius:20px;object-fit:cover;background:#e4e9e1;border:0}
+.scan-profile h3{margin:0;font-size:21px}
+#scanResult>div>label{margin-top:16px}
+#calculatedPoints{color:var(--forest);font-size:17px}
+.coffee-owner-card{background:linear-gradient(130deg,#fff8eb,#f4e5cb);border:1px solid #ead8b9;border-radius:19px;padding:20px;margin:22px 0}
+.coffee-owner-card h3{margin:6px 0 12px;font-size:21px}
+.coffee-progress{font-weight:850;color:#3b5a43;margin:10px 0}
+.coffee-owner-actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+#redeemPanel{background:#f6f7f2;border-radius:18px;border:1px solid var(--line);box-shadow:none;margin-top:17px;padding:18px}
+#redeemPanel .msg{line-height:2}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#statsContent>.grid .card{margin:0;padding:19px;border-radius:18px;background:#f7f8f4;box-shadow:none}
+.stats{font-size:34px;font-weight:900;letter-spacing:-.05em;color:var(--forest);font-variant-numeric:tabular-nums}
+.customer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid var(--line)}
+.customer b{font-size:14px;color:var(--forest)}
+.customer small{display:block;width:100%;font-size:11px;color:#87938a}
+.customer button{font-size:11px;padding:8px 11px}
+#customerList{margin-top:12px}
+.promo{padding:18px 0;border-bottom:1px solid var(--line)}
+.promo img{border-radius:15px}
+#promoForm{padding:19px;background:#f6f8f3;border:1px solid var(--line);border-radius:17px;margin:20px 0 28px}
+#promoForm button{margin-top:10px}
+.maintenance-status{font-weight:850;font-size:16px;margin:16px 0;padding:18px;border-radius:15px;background:#f0f4ee}
+.maintenance-status.on{color:#a84432}.maintenance-status.off{color:#28744a}
+.owner-ready .owner-intro{display:none}
+@media(max-width:850px){.wrap{padding:18px 15px 100px}#dashboard{display:block}.owner-sidebar{position:fixed;z-index:30;left:10px;right:10px;bottom:calc(9px + env(safe-area-inset-bottom));min-height:0;padding:7px;border-radius:18px;display:block}.sidebar-brand,.sidebar-caption,.sidebar-bottom{display:none}.owner-nav{display:flex;justify-content:space-around;gap:3px}.owner-nav .tab{flex:1;display:flex;flex-direction:column;gap:1px;justify-content:center;text-align:center;padding:8px 3px;font-size:9px}.owner-nav .tab .nav-icon{font-size:17px}.owner-nav .tab.active{box-shadow:none;background:#fff;color:var(--forest)}.dashboard-top{margin:6px 0 18px}.dashboard-top h1{font-size:25px}.card{padding:19px;border-radius:19px}.grid{grid-template-columns:1fr}}
+@media(max-width:420px){.owner-nav .tab{font-size:8px}.owner-nav .tab .nav-icon{font-size:16px}.owner-nav{gap:0}.coffee-owner-actions button{flex:1}}
+</style></head><body><main class="wrap"><header class="owner-intro"><div class="owner-logo"><span class="owner-logo-icon">☕</span><span>КОФЕЙНИК</span></div><h1>Всё под контролем.</h1><p>Управление клиентами, бонусами и жизнью кофейни — в одном месте.</p></header><div id="dashboard" class="hidden"><aside class="owner-sidebar"><div class="sidebar-brand"><span>☕</span><span>КОФЕЙНИК<br>OWNER SPACE</span></div><div class="sidebar-caption">РАБОЧЕЕ МЕСТО</div><nav class="owner-nav"><button class="tab active" data-tab="scan"><span class="nav-icon">▦</span><span>Сканер QR</span></button><button class="tab" data-tab="customers"><span class="nav-icon">♙</span><span>Клиенты</span></button><button class="tab" data-tab="promos"><span class="nav-icon">✳</span><span>Акции</span></button><button class="tab" data-tab="stats"><span class="nav-icon">▥</span><span>Статистика</span></button><button class="tab" data-tab="maintenance"><span class="nav-icon">⚙</span><span>Техперерыв</span></button></nav><div class="sidebar-bottom"><button class="tab logout" id="logout"><span class="nav-icon">↪</span><span>Выйти</span></button></div></aside><div class="owner-content"><header class="dashboard-top"><div><div class="brand">ПАНЕЛЬ УПРАВЛЕНИЯ</div><h1>Добро пожаловать</h1><p>Рабочее пространство владельца кофейни</p></div><span class="owner-logo-icon">☕</span></header>
+<section id="scan" class="card owner-panel"><h2>Сканирование карты</h2><p class="muted">Наведи камеру на QR-код клиента.</p><div id="reader"></div><div id="scanResult" class="hidden"><div class="scan-profile"><img id="clientAvatar" class="scan-avatar" alt="Фото клиента"><h3 id="clientName"></h3></div><div><label>Сумма покупки (BYN)</label><input id="purchaseAmount" type="number" inputmode="decimal" min="0.01" max="1000" step="0.01" placeholder="Например, 12.50"><div class="msg" style="margin:4px 0 14px">К начислению: <b id="calculatedPoints">0 бонусов</b></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="applyPoints" disabled>Начислить бонусы</button><button class="ghost" id="showRedeem">Списать бонусы</button><button class="ghost" id="cancelScan">Другой QR</button></div><div class="coffee-owner-card"><div class="brand">ОТДЕЛЬНАЯ ПРОГРАММА</div><h3>5 кофе — 6-й бесплатно</h3><div id="scanCoffeeProgress" class="coffee-progress">Штампы: 0 из 5 · Бесплатных кофе: 0</div><div class="coffee-owner-actions"><button id="addCoffeeStamp">Отметить покупку</button><button id="redeemCoffee" class="ghost" disabled>Выдать бесплатный кофе</button></div><small class="muted">Штамп и бонусы учитываются независимо друг от друга.</small></div><div id="redeemPanel" class="card hidden" style="margin-top:16px"><h3>Оплата бонусами</h3><label>Скидка бонусами (%) · максимум 50%</label><input id="redeemPercent" type="number" inputmode="numeric" min="1" max="50" step="1" value="30"><div class="msg"><div>Будет списано: <b id="redeemDebit">0 бонусов</b></div><div>Останется бонусов: <b id="redeemBalance">0</b></div><div>К оплате деньгами: <b id="redeemPayable">0.00 BYN</b></div><small id="redeemHint" class="muted"></small></div><button id="confirmRedeem" disabled>Подтвердить списание</button><button class="ghost" id="cancelRedeem">Отмена</button></div></div><div id="scanMsg" class="msg hidden"></div></section>
+<section id="customers" class="card owner-panel hidden"><div class="row"><h2>Клиенты</h2><button class="ghost" id="refreshCustomers">Обновить</button></div><input id="search" placeholder="Поиск по нику"><div id="customerList"></div></section>
+<section id="stats" class="card owner-panel hidden"><h2>Статистика кофейни</h2><p class="muted">Активность клиентов и движение бонусов · время Минск</p><div id="statsContent"><p class="muted">Загрузка статистики…</p></div><button class="ghost" id="refreshStats">Обновить статистику</button></section>
+<section id="promos" class="card owner-panel hidden"><h2>Новая акция</h2><form id="promoForm"><label>Название</label><input id="ptitle" required placeholder="Например, Счастливые часы"><label>Скидка / выгода</label><input id="pdiscount" placeholder="−15% или +20 бонусов"><label>Описание</label><textarea id="pdesc" placeholder="Условия акции"></textarea><label>Картинка акции</label><input id="pimage" type="file" accept="image/*"><img id="pimagePreview" class="hidden" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin:4px 0 14px"><p class="muted">Фото автоматически уменьшается перед загрузкой.</p><button>Опубликовать акцию</button></form><h2>Опубликованные акции</h2><div id="promoList"></div></section>
+<section id="maintenance" class="card owner-panel hidden"><h2>Технический перерыв</h2><p class="muted">Когда режим включён, клиенты вместо бонусной карты увидят кирпичик и сообщение «Скоро всё заработает!». Панель владельца продолжит работать.</p><div id="maintenanceStatus" class="maintenance-status">Проверяем состояние…</div><button id="maintenanceToggle" class="full">Загрузка…</button><div id="maintenanceMsg" class="msg hidden"></div></section></div></div></main>
 <script>
 let token=localStorage.getItem('kf_owner_token'),qrToken='',scanner=null,scannedBalance=0,scannedCoffee={stamps:0,rewards:0},coffeeStampAddedForScan=false;const $=s=>document.querySelector(s);function notice(el,t,bad=false){el.textContent=t;el.className='msg '+(bad?'error':'success');el.classList.remove('hidden')}
 async function api(path,opts={}){const r=await fetch('/api/'+path,{...opts,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(opts.headers||{})}});const d=await r.json();if(!r.ok)throw Error(d.error||'Ошибка');return d}
 const params=new URLSearchParams(location.search),setupToken=params.get('setup');if(setupToken){$('#setupInfo').classList.remove('hidden');$('#loginTitle').textContent='Создание аккаунта admin';$('#loginBtn').textContent='Создать аккаунт';$('#pass').minLength=10}
 $('#loginForm').onsubmit=async e=>{e.preventDefault();$('#loginBtn').disabled=true;try{let d;if(setupToken){d=await fetch('/api/setup-owner',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({setupToken,password:$('#pass').value})}).then(async r=>{let x=await r.json();if(!r.ok)throw Error(x.error);return x});history.replaceState({},'',location.pathname)}else{d=await api('auth',{method:'POST',body:JSON.stringify({action:'login',nickname:$('#nick').value,password:$('#pass').value})})}if(d.user.role!=='owner')throw Error('Этот аккаунт не является владельцем');token=d.token;localStorage.setItem('kf_owner_token',token);await start()}catch(e){notice($('#msg'),e.message,true)}finally{$('#loginBtn').disabled=false}};
-async function start(){try{const d=await api('owner');$('#login').classList.add('hidden');$('#dashboard').classList.remove('hidden');await customers(d.customers);renderStats(d.stats);await promos();await maintenanceStatus();await scanStart()}catch(e){localStorage.removeItem('kf_owner_token');token=null;$('#dashboard').classList.add('hidden');$('#login').classList.remove('hidden');notice($('#msg'),e.message,true)}}
+async function start(){try{const d=await api('owner');$('#login').classList.add('hidden');document.body.classList.add('owner-ready');$('#dashboard').classList.remove('hidden');await customers(d.customers);renderStats(d.stats);await promos();await maintenanceStatus();await scanStart()}catch(e){localStorage.removeItem('kf_owner_token');token=null;$('#dashboard').classList.add('hidden');$('#login').classList.remove('hidden');notice($('#msg'),e.message,true)}}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['scan','customers','promos','stats','maintenance'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='scan')scanStart();if(b.dataset.tab==='stats')refreshStats();if(b.dataset.tab==='maintenance')maintenanceStatus()});
 $('#logout').onclick=()=>{localStorage.removeItem('kf_owner_token');location.reload()};
 
