@@ -70,6 +70,113 @@ button:disabled{transform:none}
 .owner-ready .owner-intro{display:none}
 @media(max-width:850px){.wrap{padding:18px 15px 100px}#dashboard{display:block}#dashboard.hidden{display:none!important}.owner-sidebar{position:fixed;z-index:30;left:10px;right:10px;bottom:calc(9px + env(safe-area-inset-bottom));min-height:0;padding:7px;border-radius:18px;display:block}.sidebar-brand,.sidebar-caption,.sidebar-bottom{display:none}.owner-nav{display:flex;justify-content:space-around;gap:3px}.owner-nav .tab{width:auto;min-width:0;flex:1;display:flex;flex-direction:column;gap:1px;justify-content:center;text-align:center;padding:8px 3px;font-size:9px}.owner-nav .tab .nav-icon{font-size:17px}.owner-nav .tab.active{box-shadow:none;background:#fff;color:var(--forest)}.dashboard-top{margin:6px 0 18px}.dashboard-top h1{font-size:25px}.card{padding:19px;border-radius:19px}.grid{grid-template-columns:1fr}}
 @media(max-width:420px){.owner-nav .tab{font-size:8px}.owner-nav .tab .nav-icon{font-size:16px}.owner-nav{gap:0}.coffee-owner-actions button{flex:1}}
+
+/* Owner dashboard: strict phone layout and bounded QR camera preview. */
+@media screen and (max-width: 1024px), screen and (pointer: coarse) {
+  main.wrap { width:100%; min-width:0; padding:14px 12px calc(104px + env(safe-area-inset-bottom)) !important; }
+  #dashboard { display:block !important; width:100% !important; min-width:0 !important; }
+  #dashboard.hidden { display:none !important; }
+  #dashboard > .owner-sidebar {
+    position:fixed !important;
+    top:auto !important;
+    left:10px !important;
+    right:10px !important;
+    bottom:calc(8px + env(safe-area-inset-bottom)) !important;
+    width:auto !important;
+    height:72px !important;
+    min-height:72px !important;
+    max-height:72px !important;
+    padding:6px !important;
+    margin:0 !important;
+    display:flex !important;
+    flex-direction:row !important;
+    align-items:center !important;
+    overflow:hidden !important;
+    z-index:99999 !important;
+    border-radius:18px !important;
+  }
+  #dashboard > .owner-sidebar .sidebar-brand,
+  #dashboard > .owner-sidebar .sidebar-caption,
+  #dashboard > .owner-sidebar .sidebar-bottom { display:none !important; }
+  #dashboard .owner-nav {
+    display:grid !important;
+    grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+    grid-template-rows:58px !important;
+    width:100% !important;
+    height:58px !important;
+    min-width:0 !important;
+    gap:3px !important;
+    align-items:center !important;
+  }
+  #dashboard .owner-nav > .tab {
+    display:flex !important;
+    position:static !important;
+    width:100% !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    height:56px !important;
+    min-height:56px !important;
+    max-height:56px !important;
+    padding:4px 1px !important;
+    margin:0 !important;
+    flex:none !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:3px !important;
+    overflow:hidden !important;
+    white-space:normal !important;
+    text-align:center !important;
+    font-size:9px !important;
+    line-height:1.1 !important;
+    border-radius:12px !important;
+  }
+  #dashboard .owner-nav > .tab.active {
+    background:#fff !important;
+    color:var(--forest) !important;
+    box-shadow:none !important;
+  }
+  #dashboard .owner-nav .tab .nav-icon {
+    display:block !important;
+    width:auto !important;
+    height:auto !important;
+    margin:0 !important;
+    font-size:17px !important;
+    line-height:1 !important;
+  }
+  #dashboard > .owner-content {
+    display:block !important;
+    position:relative !important;
+    width:100% !important;
+    min-width:0 !important;
+    padding:0 !important;
+  }
+  #dashboard .dashboard-top { display:flex !important; }
+  #dashboard .owner-panel { display:block; width:100% !important; min-width:0 !important; }
+  #dashboard .owner-panel.hidden { display:none !important; }
+  #dashboard #reader {
+    width:100% !important;
+    max-width:420px !important;
+    min-height:0 !important;
+    max-height:300px !important;
+    height:auto !important;
+    overflow:hidden !important;
+  }
+  #dashboard #reader video,
+  #dashboard #reader canvas {
+    display:block !important;
+    width:100% !important;
+    max-width:100% !important;
+    max-height:280px !important;
+    height:auto !important;
+    object-fit:cover !important;
+  }
+}
+@media screen and (max-width:380px) {
+  #dashboard .owner-nav { gap:1px !important; }
+  #dashboard .owner-nav > .tab { font-size:8px !important; }
+  #dashboard .owner-nav .tab .nav-icon { font-size:16px !important; }
+}
 </style></head><body><main class="wrap"><header class="owner-intro"><div class="owner-logo"><span class="owner-logo-icon">☕</span><span>КОФЕЙНИК</span></div><h1>Всё под контролем.</h1><p>Управление клиентами, бонусами и жизнью кофейни — в одном месте.</p></header>
 <section id="login" class="card">
   <div class="brand">OWNER SPACE · ДОСТУП ВЛАДЕЛЬЦА</div>
