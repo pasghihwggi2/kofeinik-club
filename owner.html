@@ -20,7 +20,7 @@ button:disabled{transform:none}
 .full{width:100%}.ghost{background:#eaf0e9;color:var(--forest)}.ghost:hover{background:#dce8dd}
 .hidden{display:none!important}.muted{color:var(--muted)}
 .msg{padding:12px 14px;border-radius:13px;background:#f0f3ed;margin:12px 0}.error{color:#a84432}.success{color:#28744a}
-#dashboard{display:grid;grid-template-columns:245px minmax(0,1fr);gap:26px;align-items:start}
+#dashboard{display:grid;grid-template-columns:245px minmax(0,1fr);gap:26px;align-items:start}#dashboard.hidden{display:none!important}
 .owner-sidebar{position:sticky;top:20px;min-height:calc(100vh - 60px);padding:18px 12px;border-radius:24px;background:var(--forest);color:#fff;display:flex;flex-direction:column;box-shadow:0 18px 45px #173e3325}
 .sidebar-brand{display:flex;align-items:center;gap:11px;padding:4px 8px 25px;color:#fff;font-size:12px;font-weight:900;letter-spacing:.13em}
 .sidebar-brand span:first-child{width:39px;height:39px;border-radius:13px;background:#ffffff1a;display:grid;place-items:center;font-size:19px}
@@ -68,7 +68,7 @@ button:disabled{transform:none}
 .maintenance-status{font-weight:850;font-size:16px;margin:16px 0;padding:18px;border-radius:15px;background:#f0f4ee}
 .maintenance-status.on{color:#a84432}.maintenance-status.off{color:#28744a}
 .owner-ready .owner-intro{display:none}
-@media(max-width:850px){.wrap{padding:18px 15px 100px}#dashboard{display:block}.owner-sidebar{position:fixed;z-index:30;left:10px;right:10px;bottom:calc(9px + env(safe-area-inset-bottom));min-height:0;padding:7px;border-radius:18px;display:block}.sidebar-brand,.sidebar-caption,.sidebar-bottom{display:none}.owner-nav{display:flex;justify-content:space-around;gap:3px}.owner-nav .tab{flex:1;display:flex;flex-direction:column;gap:1px;justify-content:center;text-align:center;padding:8px 3px;font-size:9px}.owner-nav .tab .nav-icon{font-size:17px}.owner-nav .tab.active{box-shadow:none;background:#fff;color:var(--forest)}.dashboard-top{margin:6px 0 18px}.dashboard-top h1{font-size:25px}.card{padding:19px;border-radius:19px}.grid{grid-template-columns:1fr}}
+@media(max-width:850px){.wrap{padding:18px 15px 100px}#dashboard{display:block}#dashboard.hidden{display:none!important}.owner-sidebar{position:fixed;z-index:30;left:10px;right:10px;bottom:calc(9px + env(safe-area-inset-bottom));min-height:0;padding:7px;border-radius:18px;display:block}.sidebar-brand,.sidebar-caption,.sidebar-bottom{display:none}.owner-nav{display:flex;justify-content:space-around;gap:3px}.owner-nav .tab{width:auto;min-width:0;flex:1;display:flex;flex-direction:column;gap:1px;justify-content:center;text-align:center;padding:8px 3px;font-size:9px}.owner-nav .tab .nav-icon{font-size:17px}.owner-nav .tab.active{box-shadow:none;background:#fff;color:var(--forest)}.dashboard-top{margin:6px 0 18px}.dashboard-top h1{font-size:25px}.card{padding:19px;border-radius:19px}.grid{grid-template-columns:1fr}}
 @media(max-width:420px){.owner-nav .tab{font-size:8px}.owner-nav .tab .nav-icon{font-size:16px}.owner-nav{gap:0}.coffee-owner-actions button{flex:1}}
 </style></head><body><main class="wrap"><header class="owner-intro"><div class="owner-logo"><span class="owner-logo-icon">☕</span><span>КОФЕЙНИК</span></div><h1>Всё под контролем.</h1><p>Управление клиентами, бонусами и жизнью кофейни — в одном месте.</p></header>
 <section id="login" class="card">
