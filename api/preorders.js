@@ -78,7 +78,7 @@ module.exports=async(req,res)=>{try{
     return send(res,200,{ok:true,status});
    }
    if(action==='clearReadyOrders'){
-    const rows=await sql`DELETE FROM kofeinik_preorders WHERE status IN ('ready','completed') RETURNING id`;
+    const rows=await sql`DELETE FROM kofeinik_preorders WHERE status IN ('ready','completed','rejected') RETURNING id`;
     return send(res,200,{ok:true,deleted:rows.length});
    }
    throw Object.assign(new Error('Неизвестное действие'),{status:400});
