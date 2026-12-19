@@ -8,7 +8,7 @@ module.exports=async(req,res)=>{
     const [base,ledger,coffee,trend]=await Promise.all([
       sql`SELECT
         COUNT(*) FILTER(WHERE role='customer')::int AS clients,
-        COUNT(*) FILTER(WHERE role='customer' AND (${days}=0 OR created_at >= now()-${days}*interval '1 day'))::int AS new_clients,
+        COUNT(*) FILTER(WHERE role='customer' AND (${days}=0 OR (${days}=1 AND (created_at AT TIME ZONE 'Europe/Minsk')::date=(now() AT TIME ZONE 'Europe/Minsk')::date) OR (${days}>1 AND created_at >= now()- (${days}-1)*interval '1 day')))::int AS new_clients,
         COALESCE((SELECT SUM(points)::int FROM kofeinik_balances),0)::int AS balance
         FROM kofeinik_users`,
       sql`SELECT
