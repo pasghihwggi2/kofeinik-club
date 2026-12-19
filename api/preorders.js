@@ -3,9 +3,10 @@ const webpush=require('web-push');
 async function setup(){
  await sql`CREATE TABLE IF NOT EXISTS kofeinik_premium_members(user_id UUID PRIMARY KEY REFERENCES kofeinik_users(id) ON DELETE CASCADE,enabled BOOLEAN NOT NULL DEFAULT false,updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
  await sql`CREATE TABLE IF NOT EXISTS kofeinik_preorder_menu(id BIGSERIAL PRIMARY KEY,name TEXT NOT NULL CHECK(length(name)>0 AND length(name)<=80),description TEXT NOT NULL DEFAULT '',price NUMERIC(8,2) NOT NULL CHECK(price>=0 AND price<=500),active BOOLEAN NOT NULL DEFAULT true,sort_order INTEGER NOT NULL DEFAULT 0,created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
- await sql`CREATE TABLE IF NOT EXISTS kofeinik_preorders(id BIGSERIAL PRIMARY KEY,user_id UUID NOT NULL REFERENCES kofeinik_users(id) ON DELETE CASCADE,menu_item_id BIGINT,item_name TEXT NOT NULL,price NUMERIC(8,2) NOT NULL,pickup_at TIMESTAMPTZ NOT NULL,note TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','accepted','ready','completed')),created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+ await sql`CREATE TABLE IF NOT EXISTS kofeinik_preorders(id BIGSERIAL PRIMARY KEY,user_id UUID NOT NULL REFERENCES kofeinik_users(id) ON DELETE CASCADE,menu_item_id BIGINT,item_name TEXT NOT NULL,price NUMERIC(8,2) NOT NULL,pickup_at TIMESTAMPTZ NOT NULL,note TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'new',created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
  await sql`ALTER TABLE kofeinik_preorders ADD COLUMN IF NOT EXISTS items JSONB NOT NULL DEFAULT '[]'::jsonb`;
  await sql`ALTER TABLE kofeinik_preorders ADD COLUMN IF NOT EXISTS custom_text TEXT NOT NULL DEFAULT ''`;
+ await sql`DO $tag$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='kofeinik_preorders_status_check_v2' AND conrelid='kofeinik_preorders'::regclass) THEN ALTER TABLE kofeinik_preorders DROP CONSTRAINT IF EXISTS kofeinik_preorders_status_check; ALTER TABLE kofeinik_preorders ADD CONSTRAINT kofeinik_preorders_status_check_v2 CHECK(status IN ('new','accepted','rejected','ready','completed')); END IF; END $tag$`;
 }
 async function pushTo(userId,payload){
  try{
@@ -58,11 +59,11 @@ module.exports=async(req,res)=>{try{
    if(action==='setMenuActive'){await sql`UPDATE kofeinik_preorder_menu SET active=${!!active} WHERE id=${id}`;return send(res,200,{ok:true})}
    if(action==='deleteMenu'){await sql`DELETE FROM kofeinik_preorder_menu WHERE id=${id}`;return send(res,200,{ok:true})}
    if(action==='status'){
-    if(!['accepted','ready','completed'].includes(status))throw Object.assign(new Error('Некорректный статус'),{status:400});
-    const rows=await sql`UPDATE kofeinik_preorders SET status=${status} WHERE id=${id} RETURNING user_id::text,item_name`;
-    if(!rows.length)throw Object.assign(new Error('Заказ не найден'),{status:404});
-    if(status==='ready')await pushTo(rows[0].user_id,{title:'☕ Твой заказ готов!',body:rows[0].item_name+' — можно забирать в Кофейнике.',url:'/',tag:'order-ready-'+id});
-    return send(res,200,{ok:true});
+    if(!['accepted','rejected'].includes(status))throw Object.assign(new Error('Можно только принять или отклонить заказ'),{status:400});
+    const rows=await sql`UPDATE kofeinik_preorders SET status=${status} WHERE id=${id} AND status='new' RETURNING user_id::text,item_name,pickup_at`;
+    if(!rows.length)throw Object.assign(new Error('Заказ уже обработан или не найден'),{status:409});
+    await pushTo(rows[0].user_id,{title:status==='accepted'?'☕ Заказ принят!':'Заказ отклонён',body:status==='accepted'?'Кофейня подтвердила твой заказ. Ждём тебя!':'Кофейня не смогла принять этот заказ. Открой приложение, чтобы оформить новый.',url:'/',tag:'order-decision-'+id});
+    return send(res,200,{ok:true,status});
    }
    throw Object.assign(new Error('Неизвестное действие'),{status:400});
   }
@@ -71,7 +72,8 @@ module.exports=async(req,res)=>{try{
   const access=await sql`SELECT enabled FROM kofeinik_premium_members WHERE user_id=${c.id} LIMIT 1`;
   if(access[0]?.enabled!==true)throw Object.assign(new Error('Заказы доступны только Premium-клиентам'),{status:403});
   const dt=new Date(pickupAt);
-  if(!pickupAt||!Number.isFinite(dt.getTime())||dt.getTime()<Date.now()+10*60000||dt.getTime()>Date.now()+7*86400000)throw Object.assign(new Error('Выбери время минимум через 10 минут и не позднее 7 дней'),{status:400});
+  const minskDay=d=>new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Minsk',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d).filter(x=>['year','month','day'].includes(x.type)).map(x=>x.value).join('-');
+  if(!pickupAt||!Number.isFinite(dt.getTime())||dt.getTime()<=Date.now()||minskDay(dt)!==minskDay(new Date()))throw Object.assign(new Error('Заказ можно оформить только на сегодня и на время позже текущего'),{status:400});
   const msg=String(note||'').trim(),custom=String(customText||'').trim();
   if(msg.length>300||custom.length>500)throw Object.assign(new Error('Текст слишком длинный'),{status:400});
   const clean=[];
