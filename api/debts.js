@@ -5,9 +5,9 @@ async function setup(){
 }
 module.exports=async(req,res)=>{
  try{
-  await setup();
   if(req.method==='GET'){
    const p=user(req);
+   await setup();
    if(p.role==='owner'){
     await owner(req);
     const userId=String(req.query?.userId||'');
@@ -30,6 +30,7 @@ module.exports=async(req,res)=>{
   }
   if(req.method==='POST'){
    await owner(req);
+   await setup();
    const {action,userId,note,enabled,noteId}=req.body||{};
    if(!userId)throw Object.assign(new Error('Не указан аккаунт клиента'),{status:400});
    const target=await sql`SELECT id FROM kofeinik_users WHERE id=${userId} AND role='customer' LIMIT 1`;
