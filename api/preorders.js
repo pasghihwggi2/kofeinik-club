@@ -6,7 +6,7 @@ async function setup(){
  await sql`CREATE TABLE IF NOT EXISTS kofeinik_preorders(id BIGSERIAL PRIMARY KEY,user_id UUID NOT NULL REFERENCES kofeinik_users(id) ON DELETE CASCADE,menu_item_id BIGINT,item_name TEXT NOT NULL,price NUMERIC(8,2) NOT NULL,pickup_at TIMESTAMPTZ NOT NULL,note TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'new',created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
  await sql`ALTER TABLE kofeinik_preorders ADD COLUMN IF NOT EXISTS items JSONB NOT NULL DEFAULT '[]'::jsonb`;
  await sql`ALTER TABLE kofeinik_preorders ADD COLUMN IF NOT EXISTS custom_text TEXT NOT NULL DEFAULT ''`;
- await sql`DO $ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='kofeinik_preorders_status_check_v2' AND conrelid='kofeinik_preorders'::regclass) THEN ALTER TABLE kofeinik_preorders DROP CONSTRAINT IF EXISTS kofeinik_preorders_status_check; ALTER TABLE kofeinik_preorders ADD CONSTRAINT kofeinik_preorders_status_check_v2 CHECK(status IN ('new','accepted','rejected','ready','completed')); END IF; END $`;
+ await sql`DO $tag$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='kofeinik_preorders_status_check_v2' AND conrelid='kofeinik_preorders'::regclass) THEN ALTER TABLE kofeinik_preorders DROP CONSTRAINT IF EXISTS kofeinik_preorders_status_check; ALTER TABLE kofeinik_preorders ADD CONSTRAINT kofeinik_preorders_status_check_v2 CHECK(status IN ('new','accepted','rejected','ready','completed')); END IF; END $tag$`;
 }
 async function pushTo(userId,payload){
  try{
