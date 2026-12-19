@@ -6,8 +6,7 @@ async function setup(){
  await sql`CREATE TABLE IF NOT EXISTS kofeinik_preorders(id BIGSERIAL PRIMARY KEY,user_id UUID NOT NULL REFERENCES kofeinik_users(id) ON DELETE CASCADE,menu_item_id BIGINT,item_name TEXT NOT NULL,price NUMERIC(8,2) NOT NULL,pickup_at TIMESTAMPTZ NOT NULL,note TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'new',created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
  await sql`ALTER TABLE kofeinik_preorders ADD COLUMN IF NOT EXISTS items JSONB NOT NULL DEFAULT '[]'::jsonb`;
  await sql`ALTER TABLE kofeinik_preorders ADD COLUMN IF NOT EXISTS custom_text TEXT NOT NULL DEFAULT ''`;
- await sql`ALTER TABLE kofeinik_preorders DROP CONSTRAINT IF EXISTS kofeinik_preorders_status_check`;
- await sql`ALTER TABLE kofeinik_preorders ADD CONSTRAINT kofeinik_preorders_status_check CHECK(status IN ('new','accepted','rejected','ready','completed'))`;
+ await sql`DO $ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='kofeinik_preorders_status_check_v2' AND conrelid='kofeinik_preorders'::regclass) THEN ALTER TABLE kofeinik_preorders DROP CONSTRAINT IF EXISTS kofeinik_preorders_status_check; ALTER TABLE kofeinik_preorders ADD CONSTRAINT kofeinik_preorders_status_check_v2 CHECK(status IN ('new','accepted','rejected','ready','completed')); END IF; END $`;
 }
 async function pushTo(userId,payload){
  try{
@@ -73,7 +72,7 @@ module.exports=async(req,res)=>{try{
   const access=await sql`SELECT enabled FROM kofeinik_premium_members WHERE user_id=${c.id} LIMIT 1`;
   if(access[0]?.enabled!==true)throw Object.assign(new Error('Заказы доступны только Premium-клиентам'),{status:403});
   const dt=new Date(pickupAt);
-  const minskDay=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Minsk',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+  const minskDay=d=>new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Minsk',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d).filter(x=>['year','month','day'].includes(x.type)).map(x=>x.value).join('-');
   if(!pickupAt||!Number.isFinite(dt.getTime())||dt.getTime()<=Date.now()||minskDay(dt)!==minskDay(new Date()))throw Object.assign(new Error('Заказ можно оформить только на сегодня и на время позже текущего'),{status:400});
   const msg=String(note||'').trim(),custom=String(customText||'').trim();
   if(msg.length>300||custom.length>500)throw Object.assign(new Error('Текст слишком длинный'),{status:400});
