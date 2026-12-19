@@ -125,7 +125,7 @@ input:focus{border-color:#6f9a7e;box-shadow:0 0 0 4px #6f9a7e1b}
   #app .client-nav {
     position:fixed !important;
     display:grid !important;
-    grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
     align-items:center !important;
     justify-content:stretch !important;
     gap:4px !important;
@@ -139,6 +139,7 @@ input:focus{border-color:#6f9a7e;box-shadow:0 0 0 4px #6f9a7e1b}
     border-radius:18px !important;
     z-index:9999 !important;
   }
+  #app .client-nav.has-preorder { grid-template-columns:repeat(5,minmax(0,1fr)) !important; }
   #app .client-nav > button.nav-item {
     display:flex !important;
     position:static !important;
@@ -268,7 +269,7 @@ input:focus{border-color:#6f9a7e;box-shadow:0 0 0 4px #6f9a7e1b}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js">
 
 let clientPreorderMenu=[];
-async function loadClientPreorders(){const nav=$('#preorderNav');if(!token)return;try{const d=await api('preorders');nav.classList.toggle('hidden',!d.enabled);clientPreorderMenu=d.menu||[];const minPickup=new Date(Date.now()+10*60000);const localMin=new Date(minPickup.getTime()-minPickup.getTimezoneOffset()*60000).toISOString().slice(0,16);$('#preorderTime').min=localMin;$('#preorderItem').innerHTML=clientPreorderMenu.map(x=>'<option value="'+x.id+'">'+esc(x.name)+' · '+Number(x.price).toFixed(2)+' BYN</option>').join('');$('#preorderItem').disabled=!clientPreorderMenu.length;$('#preorderSubmit').disabled=!clientPreorderMenu.length;$('#preorderPrice').textContent=clientPreorderMenu.length?'Цена указана рядом с напитком. Оплата — при получении.':'Сейчас нет доступных напитков.';renderMyPreorders(d.orders||[])}catch(e){nav.classList.add('hidden')}}
+async function loadClientPreorders(){const nav=$('#preorderNav');if(!token)return;try{const d=await api('preorders');nav.classList.toggle('hidden',!d.enabled);nav.parentElement.classList.toggle('has-preorder',!!d.enabled);clientPreorderMenu=d.menu||[];const minPickup=new Date(Date.now()+10*60000);const localMin=new Date(minPickup.getTime()-minPickup.getTimezoneOffset()*60000).toISOString().slice(0,16);$('#preorderTime').min=localMin;$('#preorderItem').innerHTML=clientPreorderMenu.map(x=>'<option value="'+x.id+'">'+esc(x.name)+' · '+Number(x.price).toFixed(2)+' BYN</option>').join('');$('#preorderItem').disabled=!clientPreorderMenu.length;$('#preorderSubmit').disabled=!clientPreorderMenu.length;$('#preorderPrice').textContent=clientPreorderMenu.length?'Цена указана рядом с напитком. Оплата — при получении.':'Сейчас нет доступных напитков.';renderMyPreorders(d.orders||[])}catch(e){nav.classList.add('hidden')}}
 function renderMyPreorders(orders){$('#myPreorders').innerHTML=orders.length?orders.map(x=>'<div class="history"><div><b>'+esc(x.item_name)+'</b><div class="small muted">Забрать: '+new Date(x.pickup_at).toLocaleString('ru-RU')+' · '+(x.status==='new'?'Ожидает подтверждения':x.status==='accepted'?'Принят':x.status==='ready'?'Готов к выдаче':'Завершён')+'</div>'+(x.note?'<div class="small muted">'+esc(x.note)+'</div>':'')+'</div><b>'+Number(x.price).toFixed(2)+' BYN</b></div>').join(''):'<p class="muted">Ты ещё не отправлял предзаказы.</p>'}
 $('#preorderItem').onchange=()=>{const x=clientPreorderMenu.find(m=>String(m.id)===$('#preorderItem').value);$('#preorderPrice').textContent=x?'К оплате при получении: '+Number(x.price).toFixed(2)+' BYN':''};
 $('#preorderForm').onsubmit=async e=>{e.preventDefault();const btn=$('#preorderSubmit');btn.disabled=true;$('#preorderMessage').textContent='Отправляем…';try{const d=await api('preorders',{method:'POST',body:JSON.stringify({action:'create',itemId:$('#preorderItem').value,pickupAt:new Date($('#preorderTime').value).toISOString(),note:$('#preorderNote').value})});$('#preorderMessage').textContent='Предзаказ отправлен! Жди подтверждения владельца.';$('#preorderNote').value='';await loadClientPreorders()}catch(err){$('#preorderMessage').textContent=err.message}finally{btn.disabled=false}};
