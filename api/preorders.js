@@ -1,26 +1,92 @@
 const {sql,send,user,customer,owner}=require('./_lib');
 const webpush=require('web-push');
 async function setup(){
- await sql`CREATE TABLE IF NOT EXISTS kofeinik_preorder_guests(user_id UUID PRIMARY KEY REFERENCES kofeinik_users(id) ON DELETE CASCADE,enabled BOOLEAN NOT NULL DEFAULT false,updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+ await sql`CREATE TABLE IF NOT EXISTS kofeinik_premium_members(user_id UUID PRIMARY KEY REFERENCES kofeinik_users(id) ON DELETE CASCADE,enabled BOOLEAN NOT NULL DEFAULT false,updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
  await sql`CREATE TABLE IF NOT EXISTS kofeinik_preorder_menu(id BIGSERIAL PRIMARY KEY,name TEXT NOT NULL CHECK(length(name)>0 AND length(name)<=80),description TEXT NOT NULL DEFAULT '',price NUMERIC(8,2) NOT NULL CHECK(price>=0 AND price<=500),active BOOLEAN NOT NULL DEFAULT true,sort_order INTEGER NOT NULL DEFAULT 0,created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
  await sql`CREATE TABLE IF NOT EXISTS kofeinik_preorders(id BIGSERIAL PRIMARY KEY,user_id UUID NOT NULL REFERENCES kofeinik_users(id) ON DELETE CASCADE,menu_item_id BIGINT,item_name TEXT NOT NULL,price NUMERIC(8,2) NOT NULL,pickup_at TIMESTAMPTZ NOT NULL,note TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','accepted','ready','completed')),created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+ await sql`ALTER TABLE kofeinik_preorders ADD COLUMN IF NOT EXISTS items JSONB NOT NULL DEFAULT '[]'::jsonb`;
+ await sql`ALTER TABLE kofeinik_preorders ADD COLUMN IF NOT EXISTS custom_text TEXT NOT NULL DEFAULT ''`;
+}
+async function pushTo(userId,payload){
+ try{
+  if(!process.env.VAPID_PUBLIC_KEY||!process.env.VAPID_PRIVATE_KEY)return 0;
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT||'mailto:hello@example.com',process.env.VAPID_PUBLIC_KEY,process.env.VAPID_PRIVATE_KEY);
+  const subs=await sql`SELECT endpoint,p256dh,auth FROM kofeinik_push_subscriptions WHERE user_id=${String(userId)}`;
+  const results=await Promise.allSettled(subs.map(s=>webpush.sendNotification({endpoint:s.endpoint,keys:{p256dh:s.p256dh,auth:s.auth}},JSON.stringify(payload))));
+  const expired=[];results.forEach((x,i)=>{if(x.status==='rejected'&&(x.reason?.statusCode===404||x.reason?.statusCode===410))expired.push(subs[i].endpoint)});
+  for(const endpoint of expired)await sql`DELETE FROM kofeinik_push_subscriptions WHERE endpoint=${endpoint}`;
+  return results.filter(x=>x.status==='fulfilled').length;
+ }catch(e){console.error('Order push failed:',e);return 0}
 }
 module.exports=async(req,res)=>{try{
  const p=user(req);await setup();
  if(req.method==='GET'){
-  if(p.role==='owner'){await owner(req);const [menu,orders]=await Promise.all([sql`SELECT id::text,name,description,price::float8 AS price,active FROM kofeinik_preorder_menu ORDER BY sort_order,id`,sql`SELECT o.id::text,o.user_id::text,u.nickname,o.item_name,o.price::float8 AS price,o.pickup_at,o.note,o.status,o.created_at FROM kofeinik_preorders o JOIN kofeinik_users u ON u.id=o.user_id ORDER BY CASE WHEN o.status='new' THEN 0 WHEN o.status='accepted' THEN 1 ELSE 2 END,o.pickup_at DESC LIMIT 100`]);return send(res,200,{menu,orders})}
-  const c=await customer(req);const [access,menu,orders]=await Promise.all([sql`SELECT enabled FROM kofeinik_preorder_guests WHERE user_id=${c.id} LIMIT 1`,sql`SELECT id::text,name,description,price::float8 AS price FROM kofeinik_preorder_menu WHERE active=true ORDER BY sort_order,id`,sql`SELECT id::text,item_name,price::float8 AS price,pickup_at,note,status,created_at FROM kofeinik_preorders WHERE user_id=${c.id} ORDER BY created_at DESC LIMIT 30`]);const enabled=access[0]?.enabled===true;return send(res,200,{enabled,menu:enabled?menu:[],orders:enabled?orders:[]});
+  if(p.role==='owner'){
+   await owner(req);
+   const [menu,orders]=await Promise.all([
+    sql`SELECT id::text,name,description,price::float8 AS price,active FROM kofeinik_preorder_menu ORDER BY sort_order,id`,
+    sql`SELECT o.id::text,o.user_id::text,u.nickname,o.item_name,o.price::float8 AS price,o.items,o.custom_text,o.pickup_at,o.note,o.status,o.created_at FROM kofeinik_preorders o JOIN kofeinik_users u ON u.id=o.user_id ORDER BY CASE WHEN o.status='new' THEN 0 WHEN o.status='accepted' THEN 1 WHEN o.status='ready' THEN 2 ELSE 3 END,o.pickup_at LIMIT 100`
+   ]);
+   return send(res,200,{menu,orders});
+  }
+  const c=await customer(req);
+  const access=await sql`SELECT enabled FROM kofeinik_premium_members WHERE user_id=${c.id} LIMIT 1`;
+  const enabled=access[0]?.enabled===true;
+  if(!enabled)return send(res,200,{enabled:false,menu:[],orders:[]});
+  const [menu,orders]=await Promise.all([
+   sql`SELECT id::text,name,description,price::float8 AS price FROM kofeinik_preorder_menu WHERE active=true ORDER BY sort_order,id`,
+   sql`SELECT id::text,item_name,price::float8 AS price,items,custom_text,pickup_at,note,status,created_at FROM kofeinik_preorders WHERE user_id=${c.id} ORDER BY created_at DESC LIMIT 30`
+  ]);
+  return send(res,200,{enabled:true,menu,orders});
  }
  if(req.method==='POST'){
-  if(p.role==='owner'){await owner(req);const {action,userId,enabled,id,name,description,price,active,status}=req.body||{};
-   if(action==='toggleGuest'){if(!userId||typeof enabled!=='boolean')throw Object.assign(new Error('Некорректный аккаунт или статус'),{status:400});const target=await sql`SELECT id FROM kofeinik_users WHERE id=${userId} AND role='customer' LIMIT 1`;if(!target.length)throw Object.assign(new Error('Гость не найден'),{status:404});await sql`INSERT INTO kofeinik_preorder_guests(user_id,enabled) VALUES(${userId},${enabled}) ON CONFLICT(user_id) DO UPDATE SET enabled=EXCLUDED.enabled,updated_at=now()`;return send(res,200,{ok:true,enabled})}
-   if(action==='saveMenu'){const n=String(name||'').trim(),d=String(description||'').trim(),v=Number(price);if(!n||n.length>80||d.length>180||!Number.isFinite(v)||v<0||v>500)throw Object.assign(new Error('Проверь название, описание и цену'),{status:400});let rows;if(id)rows=await sql`UPDATE kofeinik_preorder_menu SET name=${n},description=${d},price=${v} WHERE id=${id} RETURNING id::text`;else rows=await sql`INSERT INTO kofeinik_preorder_menu(name,description,price,sort_order) VALUES(${n},${d},${v},(SELECT COALESCE(MAX(sort_order),0)+1 FROM kofeinik_preorder_menu)) RETURNING id::text`;if(!rows.length)throw Object.assign(new Error('Напиток не найден'),{status:404});return send(res,200,{ok:true,id:rows[0].id})}
+  if(p.role==='owner'){
+   await owner(req);const {action,userId,enabled,id,name,description,price,active,status}=req.body||{};
+   if(action==='setPremium'){
+    if(!userId||typeof enabled!=='boolean')throw Object.assign(new Error('Укажи аккаунт и статус Premium'),{status:400});
+    const target=await sql`SELECT id FROM kofeinik_users WHERE id=${userId} AND role='customer' LIMIT 1`;
+    if(!target.length)throw Object.assign(new Error('Клиент не найден'),{status:404});
+    await sql`INSERT INTO kofeinik_premium_members(user_id,enabled) VALUES(${userId},${enabled}) ON CONFLICT(user_id) DO UPDATE SET enabled=EXCLUDED.enabled,updated_at=now()`;
+    return send(res,200,{ok:true,enabled});
+   }
+   if(action==='saveMenu'){
+    const n=String(name||'').trim(),d=String(description||'').trim(),v=Number(price);
+    if(!n||n.length>80||d.length>180||!Number.isFinite(v)||v<0||v>500)throw Object.assign(new Error('Проверь название, описание и цену'),{status:400});
+    let rows;if(id)rows=await sql`UPDATE kofeinik_preorder_menu SET name=${n},description=${d},price=${v} WHERE id=${id} RETURNING id::text`;else rows=await sql`INSERT INTO kofeinik_preorder_menu(name,description,price,sort_order) VALUES(${n},${d},${v},(SELECT COALESCE(MAX(sort_order),0)+1 FROM kofeinik_preorder_menu)) RETURNING id::text`;
+    if(!rows.length)throw Object.assign(new Error('Позиция не найдена'),{status:404});return send(res,200,{ok:true,id:rows[0].id});
+   }
    if(action==='setMenuActive'){await sql`UPDATE kofeinik_preorder_menu SET active=${!!active} WHERE id=${id}`;return send(res,200,{ok:true})}
    if(action==='deleteMenu'){await sql`DELETE FROM kofeinik_preorder_menu WHERE id=${id}`;return send(res,200,{ok:true})}
-   if(action==='status'){if(!['accepted','ready','completed'].includes(status))throw Object.assign(new Error('Некорректный статус'),{status:400});await sql`UPDATE kofeinik_preorders SET status=${status} WHERE id=${id}`;return send(res,200,{ok:true})}
+   if(action==='status'){
+    if(!['accepted','ready','completed'].includes(status))throw Object.assign(new Error('Некорректный статус'),{status:400});
+    const rows=await sql`UPDATE kofeinik_preorders SET status=${status} WHERE id=${id} RETURNING user_id::text,item_name`;
+    if(!rows.length)throw Object.assign(new Error('Заказ не найден'),{status:404});
+    if(status==='ready')await pushTo(rows[0].user_id,{title:'☕ Твой заказ готов!',body:rows[0].item_name+' — можно забирать в Кофейнике.',url:'/',tag:'order-ready-'+id});
+    return send(res,200,{ok:true});
+   }
    throw Object.assign(new Error('Неизвестное действие'),{status:400});
   }
-  const c=await customer(req);const {action,itemId,pickupAt,note}=req.body||{};if(action!=='create')throw Object.assign(new Error('Неизвестное действие'),{status:400});const access=await sql`SELECT enabled FROM kofeinik_preorder_guests WHERE user_id=${c.id} LIMIT 1`;if(access[0]?.enabled!==true)throw Object.assign(new Error('Предзаказ доступен только приглашённым гостям'),{status:403});const items=await sql`SELECT id,name,price::float8 AS price FROM kofeinik_preorder_menu WHERE id=${itemId} AND active=true LIMIT 1`;if(!items.length)throw Object.assign(new Error('Этот напиток сейчас недоступен'),{status:404});const dt=new Date(pickupAt);if(!pickupAt||!Number.isFinite(dt.getTime())||dt.getTime()<Date.now()+10*60000||dt.getTime()>Date.now()+7*86400000)throw Object.assign(new Error('Выбери время минимум через 10 минут и не позднее 7 дней'),{status:400});const msg=String(note||'').trim();if(msg.length>300)throw Object.assign(new Error('Сообщение слишком длинное'),{status:400});const rows=await sql`INSERT INTO kofeinik_preorders(user_id,menu_item_id,item_name,price,pickup_at,note) VALUES(${c.id},${itemId},${items[0].name},${items[0].price},${dt.toISOString()},${msg}) RETURNING id::text`;let notificationsSent=0;try{if(process.env.VAPID_PUBLIC_KEY&&process.env.VAPID_PRIVATE_KEY){webpush.setVapidDetails(process.env.VAPID_SUBJECT||'mailto:hello@example.com',process.env.VAPID_PUBLIC_KEY,process.env.VAPID_PRIVATE_KEY);const subs=await sql`SELECT s.endpoint,s.p256dh,s.auth FROM kofeinik_push_subscriptions s JOIN kofeinik_users u ON u.id::text=s.user_id WHERE u.role='owner'`;const payload=JSON.stringify({title:'☕ Новый предзаказ',body:(c.nickname||'Гость')+' · '+items[0].name+' · '+dt.toLocaleString('ru-RU',{timeZone:'Europe/Minsk'}),url:'/owner.html',tag:'preorder-'+rows[0].id});const results=await Promise.allSettled(subs.map(s=>webpush.sendNotification({endpoint:s.endpoint,keys:{p256dh:s.p256dh,auth:s.auth}},payload)));notificationsSent=results.filter(x=>x.status==='fulfilled').length;const expired=[];results.forEach((x,i)=>{if(x.status==='rejected'&&(x.reason?.statusCode===404||x.reason?.statusCode===410))expired.push(subs[i].endpoint)});for(const endpoint of expired)await sql`DELETE FROM kofeinik_push_subscriptions WHERE endpoint=${endpoint}`;}}catch(pushError){console.error('Preorder push failed:',pushError)}return send(res,201,{ok:true,id:rows[0].id,notificationsSent});
+  const c=await customer(req),{action,pickupAt,note,items,customText}=req.body||{};
+  if(action!=='create')throw Object.assign(new Error('Неизвестное действие'),{status:400});
+  const access=await sql`SELECT enabled FROM kofeinik_premium_members WHERE user_id=${c.id} LIMIT 1`;
+  if(access[0]?.enabled!==true)throw Object.assign(new Error('Заказы доступны только Premium-клиентам'),{status:403});
+  const dt=new Date(pickupAt);
+  if(!pickupAt||!Number.isFinite(dt.getTime())||dt.getTime()<Date.now()+10*60000||dt.getTime()>Date.now()+7*86400000)throw Object.assign(new Error('Выбери время минимум через 10 минут и не позднее 7 дней'),{status:400});
+  const msg=String(note||'').trim(),custom=String(customText||'').trim();
+  if(msg.length>300||custom.length>500)throw Object.assign(new Error('Текст слишком длинный'),{status:400});
+  const clean=[];
+  if(Array.isArray(items))for(const entry of items.slice(0,30)){
+   const itemId=String(entry?.id||'');const qty=Math.max(1,Math.min(20,Math.floor(Number(entry?.qty)||1)));
+   const found=await sql`SELECT id::text,name,price::float8 AS price FROM kofeinik_preorder_menu WHERE id=${itemId} AND active=true LIMIT 1`;
+   if(!found.length)throw Object.assign(new Error('Одна из позиций больше недоступна. Обнови меню.'),{status:409});
+   const old=clean.find(x=>x.id===found[0].id);if(old)old.qty=Math.min(20,old.qty+qty);else clean.push({...found[0],qty});
+  }
+  if(!clean.length&&!custom)throw Object.assign(new Error('Добавь напиток в корзину или опиши свой заказ'),{status:400});
+  const total=clean.reduce((sum,x)=>sum+x.price*x.qty,0);
+  const title=[...clean.map(x=>x.name+' × '+x.qty),custom?'Свой заказ':''].filter(Boolean).join(', ').slice(0,500);
+  const rows=await sql`INSERT INTO kofeinik_preorders(user_id,item_name,price,pickup_at,note,items,custom_text) VALUES(${c.id},${title},${total},${dt.toISOString()},${msg},${JSON.stringify(clean)},${custom}) RETURNING id::text`;
+  await pushTo((await sql`SELECT id::text FROM kofeinik_users WHERE role='owner'`)[0]?.id,{title:'☕ Новый Premium-заказ',body:(c.nickname||'Клиент')+' · '+title+' · '+dt.toLocaleString('ru-RU',{timeZone:'Europe/Minsk'}),url:'/owner.html',tag:'order-'+rows[0].id});
+  return send(res,201,{ok:true,id:rows[0].id});
  }
  throw Object.assign(new Error('Метод не поддерживается'),{status:405});
  }catch(e){send(res,e.status||500,{error:e.message||'Внутренняя ошибка',code:e.code})}};
