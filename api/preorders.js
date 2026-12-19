@@ -11,7 +11,7 @@ async function pushTo(userId,payload){
  try{
   if(!process.env.VAPID_PUBLIC_KEY||!process.env.VAPID_PRIVATE_KEY)return 0;
   webpush.setVapidDetails(process.env.VAPID_SUBJECT||'mailto:hello@example.com',process.env.VAPID_PUBLIC_KEY,process.env.VAPID_PRIVATE_KEY);
-  const subs=await sql`SELECT endpoint,p256dh,auth FROM kofeinik_push_subscriptions WHERE user_id=${String(userId)}`;
+  const subs=userId==='__owners__'?await sql`SELECT s.endpoint,s.p256dh,s.auth FROM kofeinik_push_subscriptions s JOIN kofeinik_users u ON u.id::text=s.user_id WHERE u.role='owner'`:await sql`SELECT endpoint,p256dh,auth FROM kofeinik_push_subscriptions WHERE user_id=${String(userId)}`;
   const results=await Promise.allSettled(subs.map(s=>webpush.sendNotification({endpoint:s.endpoint,keys:{p256dh:s.p256dh,auth:s.auth}},JSON.stringify(payload))));
   const expired=[];results.forEach((x,i)=>{if(x.status==='rejected'&&(x.reason?.statusCode===404||x.reason?.statusCode===410))expired.push(subs[i].endpoint)});
   for(const endpoint of expired)await sql`DELETE FROM kofeinik_push_subscriptions WHERE endpoint=${endpoint}`;
@@ -85,7 +85,7 @@ module.exports=async(req,res)=>{try{
   const total=clean.reduce((sum,x)=>sum+x.price*x.qty,0);
   const title=[...clean.map(x=>x.name+' × '+x.qty),custom?'Свой заказ':''].filter(Boolean).join(', ').slice(0,500);
   const rows=await sql`INSERT INTO kofeinik_preorders(user_id,item_name,price,pickup_at,note,items,custom_text) VALUES(${c.id},${title},${total},${dt.toISOString()},${msg},${JSON.stringify(clean)},${custom}) RETURNING id::text`;
-  await pushTo((await sql`SELECT id::text FROM kofeinik_users WHERE role='owner'`)[0]?.id,{title:'☕ Новый Premium-заказ',body:(c.nickname||'Клиент')+' · '+title+' · '+dt.toLocaleString('ru-RU',{timeZone:'Europe/Minsk'}),url:'/owner.html',tag:'order-'+rows[0].id});
+  await pushTo('__owners__',{title:'☕ Новый Premium-заказ',body:(c.nickname||'Клиент')+' · '+title+' · '+dt.toLocaleString('ru-RU',{timeZone:'Europe/Minsk'}),url:'/owner.html',tag:'order-'+rows[0].id});
   return send(res,201,{ok:true,id:rows[0].id});
  }
  throw Object.assign(new Error('Метод не поддерживается'),{status:405});
