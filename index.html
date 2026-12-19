@@ -279,6 +279,57 @@ input:focus{border-color:#6f9a7e;box-shadow:0 0 0 4px #6f9a7e1b}
 #view-order .premium-order-status{background:#e9f0e8;border:1px solid #d6e2d5;border-radius:16px;color:var(--forest)}
 @media(max-width:520px){.premium-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.premium-menu-tile{padding:12px;border-radius:16px}.premium-menu-tile .premium-cup{height:70px}.premium-menu-tile> b{font-size:14px}.premium-menu-tile p{font-size:11px;min-height:32px}.premium-menu-tile .row{align-items:flex-start;flex-direction:column;gap:8px}.premium-menu-tile .row button{width:100%}#view-order .premium-cart{padding:15px}}
 
+
+/* Premium order: repair the mobile layout instead of squeezing the intro into columns. */
+#view-order > .section-heading{
+  display:block;
+  margin:8px 0 18px;
+}
+#view-order > .section-heading > .brand{
+  display:block;
+  margin-bottom:8px;
+}
+#view-order > .section-heading h2{
+  display:block;
+  margin:0 0 7px;
+  font-size:clamp(25px,5vw,32px);
+  line-height:1.15;
+  letter-spacing:-.04em;
+}
+#view-order > .section-heading p{
+  display:block;
+  max-width:100%;
+  margin:0;
+  font-size:14px;
+  line-height:1.55;
+}
+@media screen and (max-width:600px), screen and (pointer:coarse){
+  #view-order .premium-menu-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:12px;
+    width:100%;
+  }
+  #view-order .premium-menu-tile{
+    width:100%;
+    padding:15px;
+  }
+  #view-order .premium-menu-tile .premium-cup{
+    height:76px;
+  }
+  #view-order .premium-menu-tile .row{
+    flex-direction:row;
+    align-items:center;
+  }
+  #view-order .premium-menu-tile .row button{
+    width:auto;
+    min-width:112px;
+  }
+  #app .wrap{
+    padding-bottom:calc(150px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
 </style></head><body class="checking-maintenance"><main class="wrap"><section id="maintenanceScreen" class="card maintenance-screen hidden"><div class="brick">🧱</div><div class="brand">КОФЕЙНЯ · КОФЕЙНИК</div><h1>Сайт временно недоступен</h1><p class="muted">Мы проводим технический перерыв, чтобы всё работало ещё лучше.</p><h2>Скоро всё заработает!</h2></section><div class="topbar"><div class="top-brand"><span class="brand-icon">☕</span><span>КОФЕЙНИК</span></div><div id="profileBox" class="profile-box"><img id="profileAvatar" class="profile-avatar" alt="Фото профиля"><div><div id="profileName" class="profile-name"></div><button id="changeAvatar" class="profile-edit" type="button">Изменить фото</button></div><input id="avatarFile" type="file" accept="image/*" class="hidden"></div></div>
 <header id="welcomeHero" class="hero"><span class="hero-kicker">☕ ТВОЯ КОФЕЙНАЯ ИСТОРИЯ</span><h1>Каждая чашка<br>становится ближе.</h1><p>Копи бонусы, собирай штампы и забирай свой любимый кофе в «Кофейнике».</p></header>
 <section id="auth" class="card"><div class="tabs"><button class="tab active" id="loginTab">Войти</button><button class="tab" id="regTab">Регистрация</button></div><form id="authForm"><label>Ник</label><input id="nick" autocomplete="username" minlength="3" maxlength="24" required placeholder="Например, coffee_fan"><label>Пароль</label><input id="pass" type="password" autocomplete="current-password" minlength="5" required placeholder="Минимум 5 символов"><button class="full" id="authBtn">Войти</button></form><p id="msg" class="small"></p><p class="small muted">Только ник и пароль. Email и Google не нужны.</p></section>
